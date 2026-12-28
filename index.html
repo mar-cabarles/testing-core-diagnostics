@@ -1,0 +1,2886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CORE Diagnostic and Urgent Care Center, Inc.</title>
+  <meta name="theme-color" content="#125bd6">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="CORE Diagnostic">
+  <link id="pwa-manifest-link" rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" href="./logo.png">
+  <link rel="apple-touch-icon" sizes="192x192" href="./core-192.png">
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+      --subtle: #64748b;
+      --border: #e2e8f0;
+      --primary: #125bd6;
+      --primary-hover: #0e4ab3;
+      --primary-soft: #eff6ff;
+      --green: #15803d;
+      --green-soft: #dcfce7;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --radius: 16px;
+      --radius-sm: 10px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 4px 14px rgba(15, 23, 42, 0.04);
+      --nav-h: 72px;
+    }
+
+    html.large-text { font-size: 18px; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    body.dialog-open { overflow: hidden; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; background: none; border: none; }
+    img { max-width: 100%; display: block; }
+    .file-hidden { display: none; }
+    .icon { flex-shrink: 0; }
+
+    /* Layout */
+    .app-shell { min-height: 100vh; display: flex; flex-direction: column; }
+    .main {
+      width: 100%;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 18px 16px calc(var(--nav-h) + 28px);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .row.end { justify-content: flex-end; }
+    .col { display: flex; flex-direction: column; gap: 12px; }
+    .between { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .grow { flex: 1; min-width: 0; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+
+    /* Topbar */
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .top-inner {
+      max-width: 1080px; margin: 0 auto; padding: 10px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; text-align: left; }
+    .clinic-logo { width: 36px; height: 36px; object-fit: contain; border-radius: 50%; }
+    .hero-logo-img { width: 88px; height: 88px; object-fit: contain; border-radius: 50%; }
+    .brand b { display: block; font-size: 1rem; line-height: 1.1; }
+    .brand b span { color: var(--primary); }
+    .brand small { display: block; font-size: 0.72rem; color: var(--subtle); }
+
+    .roles { display: flex; align-items: center; gap: 4px; background: var(--surface-soft); padding: 4px; border-radius: 12px; border: 1px solid var(--border); overflow-x: auto; max-width: 100%; }
+    .role-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 12px; border-radius: 9px; font-size: 0.85rem; font-weight: 600;
+      color: var(--muted); white-space: nowrap; transition: background 0.15s, color 0.15s;
+    }
+    .role-btn:hover { background: #e2e8f0; color: var(--text); }
+    .role-btn.active { background: var(--primary); color: #fff; }
+
+    .utilities { display: flex; align-items: center; gap: 8px; }
+    .demo-tag { font-size: 0.75rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--primary-soft); color: var(--primary); white-space: nowrap; }
+    .icon-btn {
+      width: 36px; height: 36px; border-radius: 10px;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      font-weight: 700; font-size: 0.85rem;
+    }
+    .icon-btn:hover { background: var(--surface-soft); }
+
+    /* Page header */
+    .page-head { padding: 4px 0; }
+    .page-head h1 { font-size: 1.4rem; line-height: 1.2; }
+    .page-head p { font-size: 0.9rem; color: var(--subtle); }
+    .identity { flex-wrap: nowrap; }
+    .head-actions { gap: 8px; }
+
+    /* Cards */
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow);
+    }
+    .card h2 { font-size: 1.08rem; display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .card h3 { font-size: 0.98rem; margin-bottom: 6px; }
+    .card-soft { background: var(--surface-soft); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px; }
+    .card-warning { background: #fffbeb; border-color: #fde68a; }
+
+    /* Typography */
+    .muted { color: var(--muted); font-size: 0.92rem; }
+    .subtle { color: var(--subtle); font-size: 0.84rem; display: block; }
+    .empty { color: var(--subtle); font-size: 0.9rem; text-align: center; padding: 18px 10px; }
+
+    /* Avatars & Tiles */
+    .avatar, .tile {
+      width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 0.9rem;
+    }
+    .tint0 { background: #dbeafe; color: #1d4ed8; }
+    .tint1 { background: #dcfce7; color: #15803d; }
+    .tint2 { background: #fef3c7; color: #b45309; }
+    .tint3 { background: #f3e8ff; color: #7e22ce; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 14px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); background: var(--surface);
+      font-size: 0.9rem; font-weight: 600; color: var(--text);
+      text-decoration: none; transition: background 0.15s, border-color 0.15s;
+    }
+    .btn:hover:not(:disabled) { background: var(--surface-soft); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-sm { padding: 6px 11px; font-size: 0.83rem; }
+    .btn-block { width: 100%; }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-success { background: var(--green); border-color: var(--green); color: #fff; }
+    .btn-warning { background: var(--amber-soft); border-color: #fcd34d; color: var(--amber); }
+    .btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+    .quiet {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 6px 10px; border-radius: 8px;
+      font-size: 0.84rem; font-weight: 600; color: var(--muted);
+    }
+    .quiet:hover { background: var(--surface-soft); color: var(--text); }
+
+    /* Inputs */
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 0.84rem; font-weight: 600; color: var(--muted); }
+    .input, .select, .textarea {
+      width: 100%; padding: 9px 12px; border-radius: var(--radius-sm);
+      border: 1px solid #cbd5e1; background: var(--surface); font-size: 0.92rem;
+    }
+    .select { width: auto; min-width: 150px; }
+    .textarea { min-height: 82px; resize: vertical; }
+    .input:focus, .select:focus, .textarea:focus { outline: 2px solid #93c5fd; border-color: var(--primary); }
+
+    /* Badges */
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 9px; border-radius: 999px;
+      font-size: 0.76rem; font-weight: 700; white-space: nowrap;
+    }
+    .badge-blue { background: var(--primary-soft); color: var(--primary); }
+    .badge-green { background: var(--green-soft); color: var(--green); }
+    .badge-amber { background: var(--amber-soft); color: var(--amber); }
+    .badge-gray { background: #f1f5f9; color: var(--muted); }
+
+    /* Ticket */
+    .ticket { border-left: 5px solid var(--primary); }
+    .live-dot { font-size: 0.78rem; font-weight: 700; color: var(--green); background: var(--green-soft); padding: 4px 10px; border-radius: 999px; }
+    .ticket-info { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 12px 0; }
+    .ticket-info > div { background: var(--surface-soft); padding: 12px; border-radius: 12px; font-size: 0.82rem; color: var(--subtle); }
+    .ticket-info b { display: block; font-size: 1.25rem; color: var(--text); margin-top: 2px; }
+    .visit-detail { font-size: 0.9rem; font-weight: 600; margin-bottom: 10px; }
+    .ticket-note { font-size: 0.9rem; color: var(--muted); background: var(--primary-soft); padding: 10px 12px; border-radius: 10px; }
+
+    /* Lists & Accordions */
+    .list-item {
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px; margin-bottom: 6px; text-align: left;
+      background: var(--surface-soft); border: 1px solid var(--border); border-radius: 12px;
+      transition: background 0.15s;
+    }
+    button.list-item:hover { background: #e2e8f0; }
+    .accordion-body {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 12px;
+      padding: 14px; margin: -2px 0 12px;
+    }
+    .appointment { padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .appointment:last-child { border-bottom: none; }
+
+    /* Segmented & Queue Tabs */
+    .seg, .filters {
+      display: flex; gap: 4px; background: var(--surface-soft); padding: 4px;
+      border-radius: 12px; border: 1px solid var(--border); margin-bottom: 12px; overflow-x: auto;
+    }
+    .seg button, .filters button {
+      flex: 1; padding: 7px 12px; border-radius: 9px; font-size: 0.86rem; font-weight: 600;
+      color: var(--muted); white-space: nowrap;
+    }
+    .seg button.active, .filters button.active { background: var(--surface); color: var(--primary); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+    .queue-tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .queue-tabs button {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 12px; border-radius: 14px; background: var(--surface);
+      border: 1px solid var(--border); font-weight: 700; color: var(--muted);
+    }
+    .queue-tabs button.active { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
+    .queue-tabs span { background: #e2e8f0; color: var(--text); font-size: 0.78rem; padding: 2px 8px; border-radius: 999px; }
+    .queue-tabs button.active span { background: var(--primary); color: #fff; }
+
+    /* Queue Rows */
+    .queue-row {
+      border: 1px solid var(--border); border-radius: 12px; padding: 12px;
+      margin-bottom: 8px; background: var(--surface);
+    }
+    .queue-row.now { border-color: #86efac; background: #f0fdf4; }
+    .queue-row .line { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .queue-row .person { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 180px; }
+    .queue-row .number {
+      min-width: 44px; height: 44px; padding: 0 8px; border-radius: 10px;
+      background: var(--primary-soft); color: var(--primary);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 0.9rem; flex-shrink: 0;
+    }
+    .chart { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+    .thumb { width: 72px; height: 72px; object-fit: cover; border-radius: 10px; border: 1px solid var(--border); }
+
+    /* Checkboxes */
+    .checkbox-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+    .check-pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px;
+      border-radius: 999px; border: 1px solid var(--border); background: #fff; font-size: 0.82rem; cursor: pointer;
+    }
+
+    /* Metrics & Logs */
+    .metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .metric { display: flex; align-items: center; gap: 12px; text-align: left; }
+    .metric b { display: block; font-size: 1.4rem; line-height: 1.1; }
+    .log { padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .log:last-child { border-bottom: none; }
+
+    /* Chat */
+    .chat-box { max-height: 360px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 10px; background: var(--surface-soft); border-radius: 12px; border: 1px solid var(--border); }
+    .bubble { max-width: 82%; padding: 9px 13px; border-radius: 14px; font-size: 0.92rem; }
+    .bubble.me { align-self: flex-end; background: var(--primary); color: #fff; border-bottom-right-radius: 4px; }
+    .bubble.them { align-self: flex-start; background: #fff; border: 1px solid var(--border); border-bottom-left-radius: 4px; }
+    .bubble img { max-width: 220px; border-radius: 8px; margin-top: 6px; cursor: pointer; }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
+      background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border); height: var(--nav-h);
+    }
+    .bottom-nav > div {
+      max-width: 720px; height: 100%; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-around; padding: 0 6px;
+    }
+    .nav-btn {
+      flex: 1; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 3px; font-size: 0.74rem; font-weight: 600; color: var(--subtle);
+    }
+    .nav-btn.active { color: var(--primary); }
+
+    /* Modal & Viewer */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 100;
+      background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(3px);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-card {
+      width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto;
+      background: var(--surface); border-radius: 18px; padding: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+    }
+    .modal-card.viewer { max-width: 780px; }
+    .viewer-stage {
+      background: #0f172a; border-radius: 12px; padding: 12px; margin: 12px 0;
+      max-height: 60vh; overflow: auto; display: flex; justify-content: center;
+    }
+    .viewer-stage img { border-radius: 6px; height: auto; max-width: none; }
+
+    /* Toast */
+    .toast {
+      position: fixed; left: 50%; bottom: calc(var(--nav-h) + 14px); transform: translateX(-50%);
+      z-index: 120; background: #0f172a; color: #fff; padding: 10px 18px;
+      border-radius: 999px; font-size: 0.88rem; font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2); display: none; max-width: 92vw; text-align: center;
+    }
+
+    @media (max-width: 820px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 560px) {
+      .top-inner { padding: 8px 12px; }
+      .roles { order: 3; width: 100%; }
+      .role-btn { flex: 1; justify-content: center; font-size: 0.78rem; padding: 6px 8px; }
+    }
+    /* Home screen installation */
+    #core-install {padding:14px 16px;background:#f7fbff;border-color:#c4dcff;}
+    #core-install .between {gap:12px;flex-wrap:nowrap;}
+    #core-install strong {display:block;font-size:.97rem;}
+    #core-install .btn, .install-help .btn {min-height:44px;flex-shrink:0;}
+    #core-install[hidden], #core-prompt[hidden] {display:none;}
+    .install-help ol {padding-left:20px;line-height:1.6;}
+    .install-help li+li {margin-top:6px;}
+    .install-help .card-soft p {color:var(--muted);font-size:.93rem;margin-top:4px;}
+    @media(max-width:460px) {
+      #core-install .tile {display:none;}
+      #core-install {padding:12px;}
+      #core-install .between {gap:8px;}
+    }
+    @media(max-width:340px) {
+      #core-install .between {flex-wrap:wrap;}
+      #core-install button {width:100%;}
+    }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <div id="app" class="app-shell"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'core_diagnostic_unified_v3';
+      const LOGO_URL = './logo.png';
+      function getLocalTodayIso() {
+        const now = new Date();
+        const iso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+        return iso < '2026-12-23' ? '2026-12-23' : iso;
+      }
+      const TODAY_ISO = getLocalTodayIso();
+      const ALL_LAB_TESTS = ['CBC', 'Urinalysis', 'FBS', 'Lipid Profile', 'Creatinine', 'ECG', 'Chest X-Ray'];
+      const SPECIALTY_DEFAULT_LABS = {
+        'General Practice': ['CBC', 'Urinalysis', 'FBS'],
+        'Cardiology (Specialist)': ['ECG', 'Lipid Profile', 'Chest X-Ray'],
+        'Internal Medicine': ['CBC', 'FBS', 'Lipid Profile', 'Creatinine'],
+        'Pediatrics': ['CBC', 'Urinalysis'],
+        'OB-GYNE': ['CBC', 'Urinalysis'],
+        'Family Medicine': ['FBS', 'CBC'],
+        'Surgery': ['CBC', 'Chest X-Ray', 'ECG']
+      };
+      function getSpecialtyLabs(specialty) {
+        const list = SPECIALTY_DEFAULT_LABS[specialty];
+        return Array.isArray(list) ? list.slice() : ['CBC'];
+      }
+      const LOGO_SVG = `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+        <circle cx="60" cy="60" r="57" fill="#ffffff" stroke="#1d4ed8" stroke-width="5"/>
+        <circle cx="60" cy="60" r="46" fill="none" stroke="#1d4ed8" stroke-width="1.5"/>
+        <path d="M52 24h20l-6 28h28l-4 18H62l-6 28H36l6-28H14l4-18h28z" fill="none" stroke="#dc2626" stroke-width="4"/>
+        <circle cx="60" cy="60" r="19" fill="none" stroke="#16a34a" stroke-width="6" stroke-dasharray="92 28" transform="rotate(-30 60 60)"/>
+        <circle cx="60" cy="60" r="11" fill="none" stroke="#dc2626" stroke-width="5" stroke-dasharray="52 20" transform="rotate(140 60 60)"/>
+        <text x="60" y="108" text-anchor="middle" font-size="11" font-weight="900" fill="#dc2626">2015</text>
+      </svg>`;
+      function esc(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      // Supabase Live Connection
+      const SUPABASE_URL = 'https://mrulbuhsdkkoutkklcnh.supabase.co';
+      const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1ydWxidWhzZGtrb3V0a2tsY25oIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc5MTkyMDQsImV4cCI6MjExMzQ5NTIwNH0.Pro-YAYNLFJ2PhgSsy751WnIoUxTZKTJnK_885qwwfM';
+      const STORAGE_BUCKET = 'clinic-files';
+      const sb = (window.supabase && typeof window.supabase.createClient === 'function')
+        ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+        : null;
+      let syncStatus = sb ? 'connecting' : 'offline';
+
+      async function uploadPdfToSupabase(file, folder) {
+        if (!sb) throw new Error('Supabase is not connected.');
+        const safeName = (file.name || 'document.pdf').replace(/[^a-zA-Z0-9._-]/g, '_');
+        const path = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}-${safeName}`;
+        const { error } = await sb.storage.from(STORAGE_BUCKET).upload(path, file, {
+          contentType: 'application/pdf',
+          upsert: false
+        });
+        if (error) throw error;
+        const { data } = sb.storage.from(STORAGE_BUCKET).getPublicUrl(path);
+        return data.publicUrl;
+      }
+
+      function isPdfUrl(src) {
+        if (!src) return false;
+        return /\.pdf(\?|$)/i.test(src) || /^data:application\/pdf/i.test(src);
+      }
+
+      // The native prompt belongs to the browser. A shortcut is a separate option.
+      let deferredInstallPrompt = null;
+      let installInProgress = false;
+      const standalone = window.matchMedia('(display-mode: standalone)');
+      const inAppWindow = () => standalone.matches || navigator.standalone === true;
+      const isIosDevice = () => /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      let isAppInstalled = inAppWindow();
+      const installLabel = () => installInProgress ? 'Installing…' :
+        (deferredInstallPrompt ? 'Install App' : 'How to install');
+
+      // Change only the install controls. Leave partially completed forms alone.
+      function refreshInstallControls() {
+        const banner = document.getElementById('core-install');
+        if (banner) banner.hidden = isAppInstalled || inAppWindow();
+        document.querySelectorAll('[data-action="install-app"]').forEach(button => {
+          button.disabled = installInProgress;
+          button.textContent = installLabel();
+        });
+        const offer = document.getElementById('core-prompt');
+        if (offer) offer.hidden = !deferredInstallPrompt || isAppInstalled;
+      }
+      function installed() {
+        isAppInstalled = true;
+        deferredInstallPrompt = null;
+        installInProgress = false;
+        refreshInstallControls();
+        if (modal?.type === 'install_help') {
+          modal = null;
+          render();
+        }
+      }
+      async function checkInstalled() {
+        if (inAppWindow()) { installed(); return; }
+        if (!navigator.getInstalledRelatedApps || !window.isSecureContext) return;
+        try {
+          const related = await navigator.getInstalledRelatedApps();
+          const manifestUrl = document.getElementById('pwa-manifest-link').href;
+          const appId = new URL('./', location.href).href;
+          if (related.some(app => app.platform === 'webapp' &&
+             (app.id === appId || (app.url && new URL(app.url, location.href).href === manifestUrl)))) installed();
+        } catch (_) { /* Use the browser's native prompt or the platform guide. */ }
+      }
+      if ('serviceWorker' in navigator && window.isSecureContext) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' })
+            .catch(error => console.warn('CORE service worker unavailable', error));
+        }, { once: true });
+      }
+      window.addEventListener('pageshow', checkInstalled);
+      window.addEventListener('beforeinstallprompt', event => {
+        if (inAppWindow()) return;
+        event.preventDefault();
+        isAppInstalled = false;
+        deferredInstallPrompt = event;
+        refreshInstallControls();
+      });
+      window.addEventListener('appinstalled', () => {
+        installed();
+        showToast('CORE Diagnostic added to your apps.');
+      });
+
+      function displayInstallGuide() {
+        modal = { type: 'install_help' };
+        render();
+      }
+      async function requestInstall() {
+        if (installInProgress || inAppWindow() || isAppInstalled) return;
+        if (!deferredInstallPrompt) { displayInstallGuide(); return; }
+        const promptEvent = deferredInstallPrompt;
+        deferredInstallPrompt = null;  // The browser permits one use per event.
+        installInProgress = true;
+        refreshInstallControls();
+        try {
+          // Call inside the user's tap, before awaiting other work.
+          const result = await promptEvent.prompt();
+          const choice = result || await promptEvent.userChoice;
+          if (choice?.outcome === 'accepted' && !isAppInstalled) {
+            if (modal?.type === 'install_help') { modal = null; render(); }
+            showToast('Installation requested. Check your apps.');
+          } else if (!isAppInstalled) {
+            showToast('Installation cancelled.');
+          }
+        } catch (_) {
+          if (!isAppInstalled) displayInstallGuide();
+        } finally {
+          installInProgress = false;
+          refreshInstallControls();
+        }
+      }
+
+      function installInstructions() {
+        if (location.protocol === 'file:' || !window.isSecureContext) {
+          return '<p>Open the published clinic website in your browser to install it.</p><a class="btn" href="https://mar-cabarles.github.io/core-diagnostic/">Open CORE Diagnostic</a>';
+        }
+        if (isIosDevice()) return `
+          <strong>On iPhone or iPad</strong>
+          <ol><li>Open this page in Safari and tap <b>Share</b>.</li>
+          <li>Choose <b>Add to Home Screen</b>.</li>
+          <li>Turn on <b>Open as Web App</b> if shown, then tap <b>Add</b>.</li></ol>`;
+        if (/Android/i.test(navigator.userAgent)) return `
+          <strong>On Android</strong>
+          <ol><li>Open this page in a regular Chrome tab.</li>
+          <li>Tap <b>⋮</b> and choose <b>Install and create shortcut</b> or <b>Add to Home screen</b>.</li>
+          <li>Choose <b>Install</b> and confirm.</li></ol>
+          <div class="card-soft"><strong>Only see “Create shortcut”?</strong>
+          <p>Look for CORE Diagnostic in <b>Settings → Apps</b>. If it is already there, open it from your apps. Otherwise, stay on this page for 30 seconds and check again.</p></div>`;
+        return `<strong>On a computer</strong>
+          <p>Open this page in Chrome or Edge. Select the install icon in the address bar, then confirm.</p>
+          <p>In Chrome, you can also use <b>⋮ → Cast, save, and share → Install page as app</b>.</p>
+          <p class="muted">If you installed CORE Diagnostic earlier, look for it in your apps.</p>`;
+      }
+
+      function logoImg(cls) {
+        return `<img src="${LOGO_URL}" alt="CORE Diagnostic 2015" class="${cls || ''}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                <span class="svg-logo" style="display:none;align-items:center;justify-content:center;${cls === 'hero-logo-img' ? 'width:96px;height:96px;' : 'width:34px;height:34px;'}">${LOGO_SVG}</span>`;
+      }
+
+      function makeDocImage(type, title, patientName, doctorName, dateLabel, lines) {
+        const c = document.createElement('canvas');
+        c.width = 640;
+        c.height = 820;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, c.width, c.height);
+        ctx.strokeStyle = '#1d4ed8';
+        ctx.lineWidth = 6;
+        ctx.strokeRect(18, 18, c.width - 36, c.height - 36);
+
+        ctx.fillStyle = '#1d4ed8';
+        ctx.fillRect(18, 18, c.width - 36, 98);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 24px Arial';
+        ctx.fillText('CORE Diagnostic & Urgent Care Center, Inc.', 40, 62);
+        ctx.font = '16px Arial';
+        ctx.fillText('Abuyog, Leyte  •  Sample clinic document', 40, 92);
+
+        ctx.fillStyle = type === 'RX' ? '#15803d' : '#1e40af';
+        ctx.font = 'bold 28px Arial';
+        ctx.fillText(type === 'RX' ? '℞  MEDICAL PRESCRIPTION' : 'LABORATORY RESULT REPORT', 40, 170);
+
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 18px Arial';
+        ctx.fillText('Patient: ' + patientName, 40, 222);
+        ctx.fillText('Date: ' + dateLabel, 40, 252);
+        ctx.fillText('Doctor: ' + doctorName, 40, 282);
+        ctx.fillText('Document: ' + title, 40, 312);
+
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(40, 336);
+        ctx.lineTo(c.width - 40, 336);
+        ctx.stroke();
+
+        ctx.font = '18px Arial';
+        ctx.fillStyle = '#1e293b';
+        (lines || []).forEach((line, idx) => {
+          ctx.fillText(line, 40, 384 + idx * 38);
+        });
+
+        ctx.strokeStyle = '#94a3b8';
+        ctx.beginPath();
+        ctx.moveTo(380, 710);
+        ctx.lineTo(590, 710);
+        ctx.stroke();
+        ctx.font = 'bold 16px Arial';
+        ctx.fillStyle = '#334155';
+        ctx.fillText(doctorName, 390, 738);
+        ctx.font = '13px Arial';
+        ctx.fillText('Demo copy only', 390, 760);
+
+        return c.toDataURL('image/png');
+      }
+
+      function formatDateLabel(iso) {
+        if (iso === TODAY_ISO) return `${niceDate(iso)} (Today)`;
+        return niceDate(iso);
+      }
+
+      const view = {
+        loggedIn: false,
+        role: 'patient',
+        authMode: 'login',
+        showAuthPin: false,
+        largeText: false,
+        activePatientId: 'p-maria',
+        activeDoctorId: 'd-quinones',
+        patientTab: 'home',
+        showArchiveLab: false,
+        showArchiveRx: false,
+        secTab: 'today',
+        secTodaySub: 'lab',
+        secQueueFilter: 'today',
+        secQueueSearch: '', secDocFilter: 'all',
+        docFilter: 'today',
+        docQueueSearch: '',
+        docPatientSearch: '', expandedDocDirectoryId: null,
+        docPatientRange: 'today', docPatientDate: '',
+        adminRecordSearch: '', expandedAdminRecordPatientId: null,
+        adminRecRange: 'today',
+        secMsgSub: 'chats',
+        selectedStaffChatId: 'staff-secretary',
+        docTab: 'queue',
+        adminTab: 'overview',
+        adminDxSearch: '',
+        adminDxDate: '',
+        expandedFutureLabDates: {},
+        expandedFutureConsultDates: {},
+        expandedArchiveDates: {},
+        expandedDocPatientId: null,
+        expandedScheduleDocId: null,
+        expandedSecPatientId: null,
+        secPatientView: 'list',
+        fuCalMonth: TODAY_ISO.slice(0, 7),
+        fuDraft: null,
+        bookingDoctorId: 'd-quinones',
+        bookingDate: '',
+        bookingReason: '',
+        revealedPins: {},
+        patientSearch: '',
+        selectedChatPatientId: 'p-maria',
+        chatDraft: '',
+        chatPhotoDraft: null,
+        broadcastDraft: '',
+        broadcastPhotoDraft: null,
+        rxDraftPhoto: null,
+        labUploadQueueId: null,
+        labUploadPages: []
+      };
+
+      function getDefaultState() {
+        return {
+          doctors: [
+            { id: 'd-quinones', name: 'Dr. Quiñones', specialty: 'General Practice', prc: 'PRC-0118421', open: true, openDates: ['2026-12-23', '2026-12-24', '2026-12-26', '2026-12-28'], days: 'Mon–Sat', cutoff: '3:00 PM', maxSlots: 20, fasting: true, leadDays: 2, platform: 'Google Meet', meetingLink: 'https://meet.google.com/core-quinones', requiredLabs: getSpecialtyLabs('General Practice') },
+            { id: 'd-villasin', name: 'Dr. Villasin', specialty: 'Cardiology (Specialist)', prc: 'PRC-0098812', open: true, openDates: ['2026-12-23', '2026-12-26', '2026-12-28'], days: 'Tue, Thu, Sat', cutoff: '1:00 PM', maxSlots: 12, fasting: false, leadDays: 1, platform: 'Google Meet', meetingLink: 'https://meet.google.com/core-villasin', requiredLabs: getSpecialtyLabs('Cardiology (Specialist)') },
+            { id: 'd-prada', name: 'Dr. Prada', specialty: 'Internal Medicine', prc: 'PRC-0109244', open: false, openDates: ['2026-12-28'], days: 'Mon, Wed, Fri', cutoff: '2:00 PM', maxSlots: 15, fasting: true, leadDays: 2, platform: 'Zoom', meetingLink: 'https://zoom.us/j/core-prada', requiredLabs: getSpecialtyLabs('Internal Medicine') },
+            { id: 'd-hinlo', name: 'Dr. Hinlo', specialty: 'Pediatrics', prc: 'PRC-0124405', open: false, openDates: [], days: 'Mon, Wed, Fri', cutoff: '4:00 PM', maxSlots: 18, fasting: false, leadDays: 1, platform: 'Google Meet', meetingLink: 'https://meet.google.com/core-hinlo', requiredLabs: getSpecialtyLabs('Pediatrics') },
+            { id: 'd-salting', name: 'Dr. Salting', specialty: 'OB-GYNE', prc: 'PRC-0112203', open: false, openDates: [], days: 'Thu, Sat', cutoff: '2:00 PM', maxSlots: 10, fasting: false, leadDays: 2, platform: 'Zoom', meetingLink: 'https://zoom.us/j/core-salting', requiredLabs: getSpecialtyLabs('OB-GYNE') },
+            { id: 'd-bardalo', name: 'Dr. Bardalo', specialty: 'Family Medicine', prc: 'PRC-0130041', open: false, openDates: [], days: 'Wed, Fri', cutoff: '3:00 PM', maxSlots: 16, fasting: true, leadDays: 2, platform: 'Google Meet', meetingLink: 'https://meet.google.com/core-bardalo', requiredLabs: getSpecialtyLabs('Family Medicine') },
+            { id: 'd-delacruz', name: 'Dr. Dela Cruz', specialty: 'Surgery', prc: 'PRC-0095519', open: false, openDates: [], days: 'Thu only', cutoff: '12:00 PM', maxSlots: 8, fasting: true, leadDays: 2, platform: 'Zoom', meetingLink: 'https://zoom.us/j/core-delacruz', requiredLabs: getSpecialtyLabs('Surgery') }
+          ],
+          patients: [
+            { id: 'p-maria', name: 'Maria Santos', phone: '0917 555 0142', pin: '1234', statusLabel: 'LIVE Lab Today', primaryDoctorId: 'd-quinones', clinicalNote: 'Monitoring blood sugar & blood pressure. Fasting lab scheduled prior to follow-up consult.' },
+            { id: 'p-roberto', name: 'Roberto Cruz', phone: '0917 555 0198', pin: '1234', statusLabel: 'LIVE Consult Today', primaryDoctorId: 'd-quinones', clinicalNote: 'Lab completed Dec 20. Ready for video consultation review of lipid panel.' },
+            { id: 'p-elena', name: 'Elena Reyes', phone: '0917 555 0231', pin: '1234', statusLabel: 'All Future', primaryDoctorId: 'd-villasin', clinicalNote: 'Upcoming Cardiology baseline checkup.' },
+            { id: 'p-jose', name: 'Jose Mendoza', phone: '0917 555 0345', pin: '1234', statusLabel: 'All Past Records', primaryDoctorId: 'd-villasin', clinicalNote: 'Completed cardiology follow-up. Stable ECG findings.' }
+          ],
+          labQueue: [
+            { id: 'lq-04', num: 'Lab #04', date: TODAY_ISO, patientId: 'p-walk-1', patientName: 'Nelia Garcia (Walk-In)', doctorId: 'd-quinones', tests: ['CBC', 'Urinalysis'], status: 'serving' },
+            { id: 'lq-05', num: 'Lab #05', date: TODAY_ISO, patientId: 'p-walk-2', patientName: 'Benito Ramos', doctorId: 'd-quinones', tests: ['FBS', 'Lipid Profile'], status: 'waiting' },
+            { id: 'lq-06', num: 'Lab #06', date: TODAY_ISO, patientId: 'p-walk-3', patientName: 'Lorna Villanueva', doctorId: 'd-villasin', tests: ['ECG', 'Lipid Profile'], status: 'waiting' },
+            { id: 'lq-07', num: 'Lab #07', date: TODAY_ISO, patientId: 'p-maria', patientName: 'Maria Santos', doctorId: 'd-quinones', tests: ['CBC', 'Urinalysis', 'FBS'], status: 'waiting' },
+            { id: 'lq-08', num: 'Lab #08', date: TODAY_ISO, patientId: 'p-walk-4', patientName: 'Arturo Tan (Walk-In)', doctorId: 'd-villasin', tests: ['ECG'], status: 'waiting' },
+            { id: 'lq-f1', num: 'Scheduled', date: '2026-12-26', patientId: 'p-elena', patientName: 'Elena Reyes', doctorId: 'd-villasin', tests: ['ECG', 'Lipid Profile'], status: 'scheduled' }
+          ],
+          consultQueue: [
+            { id: 'cq-01', num: 'Consult #01', date: TODAY_ISO, patientId: 'p-walk-5', patientName: 'Ramon Bautista', doctorId: 'd-quinones', platform: 'Google Meet', meetingLink: 'https://meet.google.com/core-quinones', status: 'in_call' },
+            { id: 'cq-02', num: 'Consult #02', date: TODAY_ISO, patientId: 'p-roberto', patientName: 'Roberto Cruz', doctorId: 'd-quinones', platform: 'Google Meet', meetingLink: 'https://meet.google.com/core-quinones', status: 'waiting' },
+            { id: 'cq-03', num: 'Consult #03', date: TODAY_ISO, patientId: 'p-walk-6', patientName: 'Teresita Lim', doctorId: 'd-quinones', platform: 'Google Meet', meetingLink: 'https://meet.google.com/core-quinones', status: 'waiting' },
+            { id: 'cq-04', num: 'Consult #04', date: TODAY_ISO, patientId: 'p-walk-8', patientName: 'Eduardo Navarro', doctorId: 'd-quinones', platform: 'Google Meet', meetingLink: 'https://meet.google.com/core-quinones', status: 'waiting' },
+            { id: 'cq-05', num: 'Consult #01', date: TODAY_ISO, patientId: 'p-walk-7', patientName: 'Danilo Perez', doctorId: 'd-villasin', platform: 'Google Meet', meetingLink: 'https://meet.google.com/core-villasin', status: 'in_call' },
+            { id: 'cq-06', num: 'Consult #02', date: TODAY_ISO, patientId: 'p-walk-9', patientName: 'Erlinda Castro', doctorId: 'd-villasin', platform: 'Google Meet', meetingLink: 'https://meet.google.com/core-villasin', status: 'waiting' },
+            { id: 'cq-07', num: 'Consult #03', date: TODAY_ISO, patientId: 'p-walk-10', patientName: 'Hector Soriano', doctorId: 'd-villasin', platform: 'Google Meet', meetingLink: 'https://meet.google.com/core-villasin', status: 'waiting' },
+            { id: 'cq-f1', num: 'Scheduled', date: '2026-12-24', patientId: 'p-maria', patientName: 'Maria Santos', doctorId: 'd-quinones', platform: 'Google Meet', meetingLink: 'https://meet.google.com/core-quinones', status: 'scheduled' },
+            { id: 'cq-f2', num: 'Scheduled', date: '2026-12-28', patientId: 'p-elena', patientName: 'Elena Reyes', doctorId: 'd-villasin', platform: 'Google Meet', meetingLink: 'https://meet.google.com/core-villasin', status: 'scheduled' }
+          ],
+          records: [
+            { id: 'rec-1', patientId: 'p-roberto', type: 'LAB', title: 'Lipid Profile & FBS', doctorId: 'd-quinones', doctorName: 'Dr. Quiñones', date: '2026-12-20', pages: [makeDocImage('LAB', 'Lipid Profile & FBS', 'Roberto Cruz', 'Dr. Quiñones', 'Dec 20, 2026', ['Fasting Blood Sugar: 96 mg/dL (Normal)', 'Total Cholesterol: 188 mg/dL', 'HDL: 52 mg/dL  |  LDL: 112 mg/dL', 'Triglycerides: 120 mg/dL', 'Remarks: Verified by Laboratory Staff'])] },
+            { id: 'rec-2', patientId: 'p-jose', type: 'LAB', title: '12-Lead ECG & Lipid Panel', doctorId: 'd-villasin', doctorName: 'Dr. Villasin', date: '2026-11-14', pages: [makeDocImage('LAB', '12-Lead ECG & Lipid Panel', 'Jose Mendoza', 'Dr. Villasin', 'Nov 14, 2026', ['Heart Rate: 72 bpm (Regular)', 'Rhythm: Normal Sinus Rhythm', 'Total Cholesterol: 179 mg/dL'])] },
+            { id: 'rec-3', patientId: 'p-jose', type: 'RX', title: 'Maintenance Prescription', doctorId: 'd-villasin', doctorName: 'Dr. Villasin', date: '2026-11-14', pages: [makeDocImage('RX', 'Maintenance Prescription', 'Jose Mendoza', 'Dr. Villasin', 'Nov 14, 2026', ['1. Amlodipine 5mg — 1 tab once daily', '2. Atorvastatin 20mg — 1 tab at bedtime', 'Follow-up advised after 3 months.'])] },
+            { id: 'rec-4', patientId: 'p-maria', type: 'LAB', title: 'Previous CBC & Urinalysis', doctorId: 'd-quinones', doctorName: 'Dr. Quiñones', date: '2026-10-08', pages: [makeDocImage('LAB', 'CBC & Urinalysis', 'Maria Santos', 'Dr. Quiñones', 'Oct 8, 2026', ['Hemoglobin: 13.2 g/dL', 'WBC: 6.8 x10^9/L', 'Urinalysis: Clear, Normal'])] }
+          ],
+          diagnoses: [
+            { id: 'dx-1', patientId: 'p-maria', doctorId: 'd-quinones', doctorName: 'Dr. Quiñones', date: '2026-10-08', diagnosis: 'Mild Anemia & Stage 1 Hypertension' },
+            { id: 'dx-2', patientId: 'p-roberto', doctorId: 'd-quinones', doctorName: 'Dr. Quiñones', date: '2026-12-20', diagnosis: 'Borderline Dyslipidemia' },
+            { id: 'dx-3', patientId: 'p-jose', doctorId: 'd-villasin', doctorName: 'Dr. Villasin', date: '2026-11-14', diagnosis: 'Essential Hypertension (Controlled)' }
+          ],
+          messages: [
+            { id: 'm-1', patientId: 'p-maria', sender: 'secretary', text: 'Good morning Maria! Please remember to fast 8–10 hours before your Lab test today. Plain water is allowed.', photo: null, time: '8:10 AM' },
+            { id: 'm-2', patientId: 'p-maria', sender: 'patient', text: 'Noted po, thank you! On my way now.', photo: null, time: '8:22 AM' },
+            { id: 'm-3', patientId: 'p-roberto', sender: 'secretary', text: 'Hi Roberto, your Dec 20 lab result is ready and your video consult with Dr. Quiñones is today.', photo: null, time: '9:05 AM' }
+          ],
+          broadcasts: [
+            { id: 'b-1', text: 'Holiday Schedule Notice: CORE Diagnostic will be open 7:00 AM–3:00 PM on Dec 24 & Dec 31. Walk-ins welcome!', photo: null, date: 'Dec 22, 2026' }
+          ],
+          notifications: [
+            { id: 'n-1', patientId: 'p-maria', title: 'Live Lab Queue Today', body: 'You are Lab #07 for Wed, Dec 23, 2026. Please fast 8–10 hours.', time: 'Today' },
+            { id: 'n-2', patientId: 'p-roberto', title: 'Lab Result Ready', body: 'Your Lipid Profile & FBS from Dec 20 is now in Lab History.', time: 'Dec 20' }
+          ],
+          followUps: [],
+          auditLog: [
+            { id: 'a-1', time: '09:00 AM', actor: 'System', action: 'Auto-dated live queues initialized for Wed, Dec 23, 2026.' }
+          ]
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.patients && parsed.doctors) return parsed;
+          }
+        } catch (e) {
+          console.warn('Could not load saved state, using defaults.', e);
+        }
+        return getDefaultState();
+      }
+
+      function nextQueueNumber(list, date, prefix) {
+        let maxNum = 0;
+        (list || []).filter(q => q.date === date).forEach(q => {
+          const m = String(q.num || '').match(/#(\d+)/);
+          if (m) maxNum = Math.max(maxNum, parseInt(m[1], 10));
+        });
+        return `${prefix} #${String(maxNum + 1).padStart(2, '0')}`;
+      }
+
+      function normalizeTodayQueueNumbers() {
+        let changed = false;
+        (state.labQueue || []).forEach(q => {
+          if (q.date === TODAY_ISO && (!q.num || String(q.num).trim() === '' || q.num === 'Scheduled')) {
+            q.num = nextQueueNumber(state.labQueue, TODAY_ISO, 'Lab');
+            if (!q.status || q.status === 'scheduled') q.status = 'waiting';
+            changed = true;
+          }
+        });
+        (state.consultQueue || []).forEach(q => {
+          if (q.date === TODAY_ISO && (!q.num || String(q.num).trim() === '' || q.num === 'Scheduled')) {
+            q.num = nextQueueNumber(state.consultQueue, TODAY_ISO, 'Consult');
+            if (!q.status || q.status === 'scheduled') q.status = 'waiting';
+            changed = true;
+          }
+        });
+        return changed;
+      }
+
+      const initialView = JSON.stringify(view);
+      let state = loadState();
+      if (normalizeTodayQueueNumbers()) {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+      }
+      let modal = null;
+      let viewerZoom = 1;
+      let toastTimer = null;
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          console.warn('Could not save state:', e);
+          setTimeout(()=>showToast('Storage is full. This change is only visible in this tab.'),100);
+        }
+        pushToSupabase();
+      }
+
+      async function resetDemoData() {
+        clearTimeout(pushTimer);
+        showToast('Resetting demo data…');
+        state = getDefaultState();
+        view.fuDraft = null;
+        view.rxDraftPhoto = null;
+        view.expandedDocPatientId = null;
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+        if (sb) {
+          try {
+            await Promise.all([
+              sb.from('lab_queue').delete().neq('id', '__none__'),
+              sb.from('consult_queue').delete().neq('id', '__none__'),
+              sb.from('medical_records').delete().neq('id', '__none__'),
+              sb.from('diagnoses').delete().neq('id', '__none__'),
+              sb.from('messages').delete().neq('id', '__none__'),
+              sb.from('broadcasts').delete().neq('id', '__none__'),
+              sb.from('notifications').delete().neq('id', '__none__'),
+              sb.from('audit_log').delete().neq('id', '__none__')
+            ]);
+            pushToSupabase();
+          } catch (err) {
+            console.warn('Supabase reset skipped:', err);
+          }
+        }
+        modal = null;
+        render();
+        showToast('Demo data restored to defaults!');
+      }
+
+      async function syncFromSupabase() {
+        if (!sb) { syncStatus = 'offline'; return; }
+        const prevSnapshot = JSON.stringify(state);
+        const prevStatus = syncStatus;
+        try {
+          const [docsRes, patsRes, labRes, cqRes, recRes, dxRes, msgRes, bcRes, notifRes, audRes] = await Promise.all([
+            sb.from('doctors').select('*'),
+            sb.from('patients').select('*'),
+            sb.from('lab_queue').select('*'),
+            sb.from('consult_queue').select('*'),
+            sb.from('medical_records').select('*'),
+            sb.from('diagnoses').select('*'),
+            sb.from('messages').select('*'),
+            sb.from('broadcasts').select('*'),
+            sb.from('notifications').select('*'),
+            sb.from('audit_log').select('*')
+          ]);
+
+          const tableErrors = [docsRes, patsRes, labRes, cqRes, recRes, dxRes, msgRes, bcRes, notifRes, audRes]
+            .map(r => r && r.error)
+            .filter(Boolean);
+          if (tableErrors.length) {
+            console.warn('Supabase table query errors:', tableErrors);
+          }
+
+          if (docsRes.data && docsRes.data.length) {
+            state.doctors = docsRes.data.map(d => ({
+              id: d.id, name: d.name, specialty: d.specialty, prc: d.prc || '',
+              open: d.open, openDates: Array.isArray(d.open_dates) ? d.open_dates : [],
+              days: d.days || '', cutoff: d.cutoff || '',
+              maxSlots: d.max_slots || 15, fasting: !!d.fasting, leadDays: d.lead_days || 1,
+              platform: d.platform || 'Google Meet', meetingLink: d.meeting_link || '',
+              requiredLabs: (Array.isArray(d.required_labs) && d.required_labs.length) ? d.required_labs : getSpecialtyLabs(d.specialty)
+            }));
+          }
+          if (patsRes.data && patsRes.data.length) {
+            state.patients = patsRes.data.map(p => ({
+              id: p.id, name: p.name, phone: p.phone, pin: String(p.pin || '1'),
+              statusLabel: p.status_label || '', primaryDoctorId: p.primary_doctor_id || 'd-quinones',
+              clinicalNote: p.clinical_note || ''
+            }));
+          }
+          if (labRes.data && labRes.data.length) {
+            state.labQueue = labRes.data.map(q => ({
+              id: q.id, num: q.num, date: q.queue_date, patientId: q.patient_id,
+              patientName: q.patient_name, doctorId: q.doctor_id,
+              tests: Array.isArray(q.tests) ? q.tests : [], status: q.status
+            }));
+          }
+          if (cqRes.data && cqRes.data.length) {
+            state.consultQueue = cqRes.data.map(q => ({
+              id: q.id, num: q.num, date: q.queue_date, patientId: q.patient_id,
+              patientName: q.patient_name, doctorId: q.doctor_id,
+              platform: q.platform || 'Google Meet', meetingLink: q.meeting_link || '', status: q.status
+            }));
+          }
+          if (recRes.data && recRes.data.length) {
+            state.records = recRes.data.map(r => ({
+              id: r.id, patientId: r.patient_id, type: r.type, title: r.title,
+              doctorId: r.doctor_id, doctorName: r.doctor_name || '', date: r.record_date,
+              pages: Array.isArray(r.pages) ? r.pages : []
+            }));
+          }
+          if (dxRes.data && dxRes.data.length) {
+            state.diagnoses = dxRes.data.map(dx => ({
+              id: dx.id, patientId: dx.patient_id, doctorId: dx.doctor_id,
+              doctorName: dx.doctor_name || '', date: dx.diagnosis_date,
+              diagnosis: dx.diagnosis
+            }));
+          }
+          if (msgRes.data && msgRes.data.length) {
+            state.messages = msgRes.data.map(m => ({
+              id: m.id, patientId: m.patient_id, sender: m.sender,
+              text: m.text || '', photo: m.photo_url || null, time: m.sent_at_label || ''
+            }));
+          }
+          if (bcRes.data && bcRes.data.length) {
+            state.broadcasts = bcRes.data.map(b => ({
+              id: b.id, text: b.text, photo: b.photo_url || null, date: b.display_date || ''
+            }));
+          }
+          if (notifRes.data && notifRes.data.length) {
+            state.notifications = notifRes.data.map(n => ({
+              id: n.id, patientId: n.patient_id, title: n.title,
+              body: n.body, time: n.time_label || ''
+            }));
+          }
+          if (audRes.data && audRes.data.length) {
+            state.auditLog = audRes.data.map(a => ({
+              id: a.id, time: a.time_label || '', actor: a.actor, action: a.action
+            }));
+          }
+
+          syncStatus = tableErrors.length === 10 ? 'offline' : 'live';
+          if (normalizeTodayQueueNumbers()) {
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+            pushToSupabase();
+          }
+          const nextSnapshot = JSON.stringify(state);
+          if (nextSnapshot !== prevSnapshot) {
+            try { localStorage.setItem(STORAGE_KEY, nextSnapshot); } catch (_) {}
+            const activeEl = document.activeElement;
+            const isInteracting = activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA' || activeEl.tagName === 'SELECT' || activeEl.isContentEditable);
+            if (!isInteracting) render();
+          } else if (prevStatus !== syncStatus) {
+            render();
+          }
+        } catch (err) {
+          console.warn('Supabase sync skipped (using local state):', err);
+          syncStatus = 'offline';
+          if (prevStatus !== syncStatus) render();
+        }
+      }
+
+      let pushTimer = null;
+      function pushToSupabase() {
+        if (!sb) return;
+        clearTimeout(pushTimer);
+        pushTimer = setTimeout(async () => {
+          try {
+            await Promise.all([
+              state.doctors.length && sb.from('doctors').upsert(state.doctors.map(d => ({
+                id: d.id, name: d.name, specialty: d.specialty, prc: d.prc || '',
+                open: !!d.open, open_dates: Array.isArray(d.openDates) ? d.openDates : [],
+                days: d.days || '', cutoff: d.cutoff || '',
+                max_slots: d.maxSlots || 15, fasting: !!d.fasting, lead_days: d.leadDays || 1,
+                platform: d.platform || 'Google Meet', meeting_link: d.meetingLink || '',
+                required_labs: Array.isArray(d.requiredLabs) ? d.requiredLabs : []
+              }))),
+              state.patients.length && sb.from('patients').upsert(state.patients.map(p => ({
+                id: p.id, name: p.name, phone: p.phone, pin: String(p.pin || '1'),
+                status_label: p.statusLabel || '', primary_doctor_id: p.primaryDoctorId || null,
+                clinical_note: p.clinicalNote || ''
+              }))),
+              state.labQueue.length && sb.from('lab_queue').upsert(state.labQueue.map(q => ({
+                id: q.id, num: q.num, queue_date: q.date, patient_id: q.patientId,
+                patient_name: q.patientName, doctor_id: q.doctorId || null,
+                tests: Array.isArray(q.tests) ? q.tests : [], status: q.status
+              }))),
+              state.consultQueue.length && sb.from('consult_queue').upsert(state.consultQueue.map(q => ({
+                id: q.id, num: q.num, queue_date: q.date, patient_id: q.patientId,
+                patient_name: q.patientName, doctor_id: q.doctorId || null,
+                platform: q.platform || 'Google Meet', meeting_link: q.meetingLink || '', status: q.status
+              }))),
+              state.records.length && sb.from('medical_records').upsert(state.records.map(r => ({
+                id: r.id, patient_id: r.patientId, type: r.type, title: r.title,
+                doctor_id: r.doctorId || null, doctor_name: r.doctorName || '',
+                record_date: r.date, pages: Array.isArray(r.pages) ? r.pages : []
+              }))),
+              (state.diagnoses || []).length && sb.from('diagnoses').upsert(state.diagnoses.map(dx => ({
+                id: dx.id, patient_id: dx.patientId, doctor_id: dx.doctorId || null,
+                doctor_name: dx.doctorName || '', diagnosis_date: dx.date, diagnosis: dx.diagnosis
+              }))),
+              state.messages.length && sb.from('messages').upsert(state.messages.map(m => ({
+                id: m.id, patient_id: m.patientId, sender: m.sender,
+                text: m.text || '', photo_url: m.photo || null, sent_at_label: m.time || ''
+              }))),
+              state.broadcasts.length && sb.from('broadcasts').upsert(state.broadcasts.map(b => ({
+                id: b.id, text: b.text, photo_url: b.photo || null, display_date: b.date || ''
+              }))),
+              state.notifications.length && sb.from('notifications').upsert(state.notifications.map(n => ({
+                id: n.id, patient_id: n.patientId, title: n.title,
+                body: n.body, time_label: n.time || ''
+              }))),
+              state.auditLog.length && sb.from('audit_log').upsert(state.auditLog.slice(0, 40).map(a => ({
+                id: a.id, time_label: a.time || '', actor: a.actor, action: a.action
+              })))
+            ]);
+            syncStatus = 'live';
+          } catch (err) {
+            console.warn('Supabase push skipped:', err);
+            syncStatus = 'offline';
+          }
+        }, 300);
+      }
+
+      // Subscribe to live Postgres changes and poll every 3s so cross-device updates appear immediately
+      let realtimeTimer = null;
+      let pollInterval = null;
+      function startRealtimeSync() {
+        if (!sb) return;
+        const schedulePull = () => {
+          clearTimeout(realtimeTimer);
+          realtimeTimer = setTimeout(() => { syncFromSupabase(); }, 180);
+        };
+        try {
+          sb.channel('core-clinic-live')
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'lab_queue' }, schedulePull)
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'consult_queue' }, schedulePull)
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'notifications' }, schedulePull)
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'medical_records' }, schedulePull)
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'messages' }, schedulePull)
+            .subscribe((status) => {
+              if (status === 'SUBSCRIBED') syncStatus = 'live';
+            });
+        } catch (err) {
+          console.warn('Realtime channel skipped:', err);
+        }
+        clearInterval(pollInterval);
+        pollInterval = setInterval(() => {
+          if (document.visibilityState === 'visible') syncFromSupabase();
+        }, 3000);
+      }
+
+      function showToast(msg) {
+        let el = document.getElementById('core-toast');
+        if (!el) {
+          el = document.createElement('div');
+          el.id = 'core-toast';
+          el.className = 'toast'; el.setAttribute('role','status');
+          document.body.appendChild(el);
+        }
+        el.textContent = msg;
+        el.style.display = 'block';
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { el.style.display = 'none'; }, 2800);
+      }
+
+      function pushNotification(id, patientId, title, body) {
+        const existingIdx = state.notifications.findIndex(n => n.id === id);
+        const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        const item = { id, patientId, title, body, time: now };
+        if (existingIdx >= 0) state.notifications[existingIdx] = item;
+        else state.notifications.unshift(item);
+      }
+
+      function logAudit(actor, action) {
+        if (!Array.isArray(state.auditLog)) state.auditLog = [];
+        const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        state.auditLog.unshift({
+          id: 'a-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          time,
+          actor: actor || 'System',
+          action: action || ''
+        });
+      }
+
+      function getPatient(id) {
+        return state.patients.find(p => p.id === id) || state.patients[0];
+      }
+
+      function getDoctor(id) {
+        return state.doctors.find(d => d.id === id) || state.doctors[0];
+      }
+
+      function addDaysIso(iso, delta) {
+        const d = new Date(iso + 'T12:00:00');
+        d.setDate(d.getDate() + delta);
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      function getLabDateForConsult(consultIso, doctor) {
+        const lead = Math.max(1, Number(doctor?.leadDays) || 1);
+        const target = addDaysIso(consultIso, -lead);
+        return target < TODAY_ISO ? TODAY_ISO : target;
+      }
+
+      function groupByDate(list) {
+        const map = {};
+        list.forEach(item => {
+          if (!map[item.date]) map[item.date] = [];
+          map[item.date].push(item);
+        });
+        return Object.keys(map).sort().map(date => ({ date, items: map[date] }));
+      }
+
+      function ensureFuDraft(patientId) {
+        if (!view.fuDraft || view.fuDraft.patientId !== patientId) {
+          const existing = (state.followUps || []).find(f => f.patientId === patientId);
+          view.fuDraft = {
+            patientId,
+            date: existing?.date || '',
+            labs: Array.isArray(existing?.labs) ? existing.labs.slice() : [],
+            note: existing?.note || ''
+          };
+        }
+        return view.fuDraft;
+      }
+
+      function renderFollowUpCalendar(doc, selectedDate, opts = {}) {
+        const monthStr = view.fuCalMonth || TODAY_ISO.slice(0, 7);
+        const [yr, mo] = monthStr.split('-').map(Number);
+        const firstDay = new Date(yr, mo - 1, 1);
+        const daysInMonth = new Date(yr, mo, 0).getDate();
+        const startWeekday = firstDay.getDay();
+        const openSet = new Set(Array.isArray(doc.openDates) ? doc.openDates : []);
+        const monthLabel = firstDay.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+        const prevDate = new Date(yr, mo - 2, 1);
+        const nextDate = new Date(yr, mo, 1);
+        const prevStr = `${prevDate.getFullYear()}-${String(prevDate.getMonth() + 1).padStart(2, '0')}`;
+        const nextStr = `${nextDate.getFullYear()}-${String(nextDate.getMonth() + 1).padStart(2, '0')}`;
+        const scheduleMode = !!opts.scheduleMode;
+        const bookingMode = !!opts.bookingMode;
+
+        const cells = [];
+        for (let i = 0; i < startWeekday; i++) {
+          cells.push(`<span style="padding:6px 0;"></span>`);
+        }
+        for (let day = 1; day <= daysInMonth; day++) {
+          const iso = `${yr}-${String(mo).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+          const isOpen = openSet.has(iso);
+          const isPast = iso < TODAY_ISO;
+          const isSelected = !scheduleMode && selectedDate === iso;
+          const disabled = isPast || (!scheduleMode && !isOpen);
+          const bg = isSelected ? 'var(--primary)' : isOpen ? 'var(--primary-soft)' : 'transparent';
+          const color = isSelected ? '#fff' : isOpen ? 'var(--primary)' : (scheduleMode && !isPast ? 'var(--text)' : 'var(--subtle)');
+          const border = isOpen ? '1px solid #93c5fd' : (scheduleMode && !isPast ? '1px solid var(--border)' : '1px solid transparent');
+          const attr = scheduleMode
+            ? `data-toggle-sched-date="${esc(doc.id)}" data-date-val="${esc(iso)}"`
+            : bookingMode
+              ? `data-pick-book-date="${esc(iso)}"`
+              : `data-pick-fu-date="${esc(iso)}"`;
+          const title = scheduleMode
+            ? (isPast ? 'Past date' : isOpen ? 'Click to close date' : 'Click to open date')
+            : (disabled ? 'Not open' : 'Open clinic date');
+          cells.push(`<button type="button" ${attr} ${disabled ? 'disabled' : ''} title="${title}" style="padding:6px 0;border-radius:8px;font-size:0.82rem;font-weight:${isOpen||isSelected?700:400};background:${bg};color:${color};border:${border};opacity:${disabled?0.45:1};cursor:${disabled?'not-allowed':'pointer'};">${day}</button>`);
+        }
+
+        return `
+          <div class="card-soft" style="padding:10px 12px;">
+            <div class="between" style="margin-bottom:8px;">
+              <button type="button" class="btn btn-sm" data-fu-cal-month="${esc(prevStr)}">‹ Prev</button>
+              <strong style="font-size:0.88rem;">${esc(monthLabel)}</strong>
+              <button type="button" class="btn btn-sm" data-fu-cal-month="${esc(nextStr)}">Next ›</button>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:0.74rem;color:var(--subtle);font-weight:700;margin-bottom:4px;">
+              <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;">
+              ${cells.join('')}
+            </div>
+            <div class="subtle" style="margin-top:8px;">${scheduleMode
+              ? `Click any highlighted day to remove it, or click an open future day to add it for ${esc(doc.name)}.`
+              : `Highlighted days = secretary open dates for ${esc(doc.name)}.`
+            }</div>
+          </div>
+        `;
+      }
+
+      function matchesDateRange(dateStr, range, specificDate) {
+        if (!dateStr) return false;
+        if (specificDate) return dateStr === specificDate;
+        if (range === 'all') return true;
+        if (range === 'today') return dateStr === TODAY_ISO;
+        const d = new Date(dateStr + 'T12:00:00');
+        const t = new Date(TODAY_ISO + 'T12:00:00');
+        if (range === 'week') {
+          const diff = (t - d) / (1000 * 60 * 60 * 24);
+          return diff >= -6 && diff <= 6;
+        }
+        if (range === 'month') {
+          return dateStr.slice(0, 7) === TODAY_ISO.slice(0, 7);
+        }
+        return true;
+      }
+
+      const icons = {
+        patient:'<circle cx="12" cy="7" r="4"/><path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2"/>',
+        secretary:'<path d="M3 14v-3a9 9 0 0 1 18 0v6c0 3-2 4-5 4h-3"/><rect x="3" y="11" width="4.5" height="7" rx="2"/><rect x="16.5" y="11" width="4.5" height="7" rx="2"/>',
+        doctor:'<path d="M6 3H3v5a5 5 0 0 0 10 0V3h-3M6 2v2m4-2v2m-2 9v2a5.5 5.5 0 1 0 11 0v-2"/><circle cx="19" cy="10" r="2.5"/>',
+        admin:'<path d="M12 2 3.8 5.5v6c0 5 4.5 8.2 8.2 10.5 4-2.3 8.2-5.5 8.2-10.5v-6ZM8.8 11.9l2.3 2.3 4.5-4.7"/>',
+        install:'<path d="M12 3v12m-5-5 5 5 5-5M4 15v4a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-4"/>',
+        location:'<path d="M20 10c0 5.6-8 12-8 12S4 15.6 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/>',
+        phone:'<rect x="5.5" y="2" width="13" height="20" rx="2.5"/><path d="M11 18.5h2"/>',
+        lock:'<rect x="4" y="10" width="16" height="12" rx="2.5"/><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 5v2"/>',
+        eye:'<path d="M1.5 12c5-10 16-10 21 0-5 10-16 10-21 0Z"/><circle cx="12" cy="12" r="3"/>',
+        hide:'<path d="m3 3 18 18M2 12c1.3-2.5 2.6-4 4-5m4-2c5-1 9 1 12 7l-3 4M2 12c4 7 10 9 15 6M9 9a4 4 0 0 0 6 6"/>',
+        users:'<circle cx="9" cy="7" r="4"/><path d="M2 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2m0-18a4 4 0 0 1 0 8m2 3a5 5 0 0 1 4 5v2"/>',
+        reset:'<path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/>',
+        logout:'<path d="M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5m6-14 5 5-5 5m-6-5h11"/>',
+        home:'<path d="m3 10 9-8 9 8v9a2 2 0 0 1-2 2h-5v-7h-4v7H5a2 2 0 0 1-2-2Z"/>',
+        lab:'<path d="M8 3h8m-6 0v7L3.5 20q0 1 1.5 1h14q1.5 0 1.5-1L14 10V3M7 15h10"/>',
+        video:'<rect x="2" y="5" width="14" height="14" rx="3"/><path d="m16 10 6-4v12l-6-4Z"/>',
+        messages:'<path d="M21 11.5a9 9 0 0 1-13 8.2L3 21l1.4-5.3A9 9 0 1 1 21 11.5ZM8 10h8m-8 4h5"/>',
+        queue:'<rect x="4" y="4" width="16" height="18" rx="2"/><rect x="8" y="2" width="8" height="4" rx="1" fill="white"/><path d="M8 11h8m-8 5h6"/>',
+        calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4m8-4v4m-9 7h2m3 0h2m-7 3h2"/>',
+        file:'<path d="M14 2H5v20h14V7Zm0 0v6h5M9 12h6m-6 4h6"/>',
+        check:'<path d="m5 12 4 4L19 6"/>',
+        bell:'<path d="M5 10a7 7 0 1 1 14 0c0 5 2 7 2 7H3s2-2 2-7Zm5 10q2 3 4 0"/>',
+        angle:'<path d="m9 6 6 6-6 6"/>',
+        info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.3"/>',
+        plus:'<path d="M12 5v14M5 12h14"/>',
+        close:'<path d="m6 6 12 12M18 6 6 18"/>',
+        photo:'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="m4 18 5-5 3 3 4-5 5 5"/><circle cx="9" cy="8" r="1.6"/>',
+        time:'<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>',
+        grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>'
+      };
+      function icon(name, size=20) {
+        return '<svg class="icon" aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">'+icons[name]+'</svg>';
+      }
+      function initials(name) {
+        const pieces=name.trim().replace(/^Dr\.\s*/i,'').split(/\s+/);
+        return esc((pieces[0][0]||'')+(pieces.length>1?pieces.at(-1)[0]:'')).toUpperCase();
+      }
+      const avatar=(p,i=0)=>'<span class="avatar tint'+(i%4)+'">'+initials(p.name)+'</span>';
+      const roles=['patient','secretary','doctor','admin'];
+      const roleName=role=>role[0].toUpperCase()+role.slice(1);
+
+      function renderTopbar() {
+        const badge = syncStatus === 'live'
+          ? '<button type="button" class="demo-tag" data-action="sync-now" title="Click to refresh live data" style="background:#def8ee;color:#06775c;cursor:pointer;">Live Sync ↻</button>'
+          : syncStatus === 'connecting'
+            ? '<button type="button" class="demo-tag" data-action="sync-now" title="Connecting… click to retry" style="cursor:pointer;">Connecting…</button>'
+            : '<button type="button" class="demo-tag" data-action="sync-now" title="Click to retry live sync" style="background:#fff6e4;color:#99500a;cursor:pointer;">Offline ↻</button>';
+        return `<header class="topbar"><div class="top-inner">
+          <button class="brand" data-action="start" title="CORE Diagnostic home">
+            ${logoImg('clinic-logo')}
+            <span><b><span>CORE</span> Diagnostic</b><small>&amp; Urgent Care Center, Inc.</small></span>
+          </button>
+          <nav class="roles" aria-label="Demo roles">
+            ${roles.map(r=>`<button class="role-btn ${view.role===r?'active':''}" data-role="${r}" aria-pressed="${r===view.role}">${icon(r,19)}${roleName(r)}</button>`).join('')}
+          </nav>
+          <div class="utilities">
+            ${badge}
+            <button class="icon-btn" data-action="reset-demo" title="Reset demo data" aria-label="Reset demo data">${icon('reset',18)}</button>
+            <button class="icon-btn scale" data-action="toggle-text" aria-pressed="${view.largeText}" title="${view.largeText?'Standard':'Larger'} text" aria-label="Larger text">A${view.largeText?'−':'+'}</button>
+            ${view.loggedIn?`<button class="icon-btn" data-action="logout" title="Sign out" aria-label="Sign out">${icon('logout')}</button>`:''}
+          </div>
+        </div></header>`;
+      }
+
+      function nav(tab,attr,items){
+        return `<nav class="bottom-nav" aria-label="${roleName(view.role)} navigation"><div>${items.map(([id,ico,label])=>`<button class="nav-btn ${tab===id?'active':''}" ${tab===id?'aria-current="page"':''} data-${attr}="${id}">${icon(ico,21)}<span>${label}</span></button>`).join('')}</div></nav>`;
+      }
+      function pageHead(title,subtitle,actions='',who=null){
+        return `<div class="between page-head">
+          <div class="row identity">${who?avatar(who,Math.max(0,state.patients.indexOf(who))):''}<div><h1>${esc(title)}</h1><p>${esc(subtitle)}</p></div></div>
+          ${actions?`<div class="row head-actions">${actions}</div>`:''}
+        </div>`;
+      }
+      const niceDate = d=>new Date(d+'T12:00:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'});
+      function chip(value){
+        const status={prepped:'Get ready',in_call:'In consultation',serving:'Now serving',called:'Called',waiting:'Waiting',done:'Completed',scheduled:'Scheduled'};
+        const color={prepped:'amber',serving:'green',in_call:'green',called:'green',done:'blue',scheduled:'blue',waiting:'gray'};
+        return `<span class="badge badge-${color[value]||'gray'}">${esc(status[value]||value)}</span>`;
+      }
+      function safeMeeting(url){
+        try{const link=new URL(url);if(link.protocol==='https:')return esc(link.href)}catch(err){}
+        return '';
+      }
+      function roomLink(d,label=''){
+        const link=safeMeeting(d.meetingLink);
+        return link?`<a class="btn btn-primary" href="${link}" target="_blank" rel="noopener noreferrer">${icon('video',18)} ${esc(label||('Open '+d.platform))}</a>`:'<span class="subtle">No video link yet</span>';
+      }
+
+      function listRecords(records,empty='No records yet.',admin=false,limit=0,expanded=false,toggleAction=''){
+        const sorted = records.slice().sort((a,b)=>b.date.localeCompare(a.date));
+        const hasMore = limit > 0 && sorted.length > limit;
+        const shown = (hasMore && !expanded) ? sorted.slice(0, limit) : sorted;
+        const rows = shown.map(r=>`<button class="list-item record" data-open-record="${esc(r.id)}">
+          <span class="tile ${r.type==='RX'?'tint1':''}">${icon(r.type==='RX'?'file':'lab')}</span>
+          <span class="grow"><strong>${esc(r.title)}</strong><span class="subtle">${admin?esc(state.patients.find(p=>p.id===r.patientId)?.name||[...state.labQueue,...state.consultQueue].find(q=>q.patientId===r.patientId)?.patientName||'Walk-in')+' · ':''}${esc(formatDateLabel(r.date))} · ${esc(r.doctorName)}${r.pages?.length>1?' · '+r.pages.length+' pages':''}</span></span>
+          ${icon('angle',18)}</button>`).join('')||`<p class="empty">${esc(empty)}</p>`;
+        const archiveBtn = hasMore && toggleAction
+          ? `<button type="button" class="btn btn-sm btn-block" style="margin-top:6px;" data-action="${esc(toggleAction)}">${expanded ? 'Hide older archive' : `Show older archive (${sorted.length - limit})`}</button>`
+          : '';
+        return rows + archiveBtn;
+      }
+
+      function renderAuth(){
+        const isLogin = view.authMode !== 'register';
+        const installBanner = inAppWindow() || isAppInstalled ? '' : `
+          <section id="core-install" class="card" aria-label="App installation">
+            <div class="between">
+              <span class="tile tint0">${icon('install',22)}</span>
+              <div class="grow"><strong>CORE Diagnostic</strong>
+                <span class="subtle">Add to your home screen</span>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" data-action="install-app" ${installInProgress?'disabled':''}>${installLabel()}</button>
+            </div>
+          </section>
+        `;
+        return `<main class="main" style="max-width:520px;margin:24px auto;">
+          ${installBanner}
+          <section class="card col" style="padding:28px 24px;text-align:center;">
+            <div style="display:flex;justify-content:center;margin-bottom:6px;">${logoImg('hero-logo-img')}</div>
+            <h1 style="font-size:1.45rem;">CORE Diagnostic &amp; Urgent Care Center, Inc.</h1>
+            <p class="subtle">National Highway, Abuyog, Leyte · Patient &amp; Clinic Portal</p>
+            <div class="seg" style="margin-top:12px;">
+              <button type="button" class="${isLogin?'active':''}" data-auth-mode="login">Sign in</button>
+              <button type="button" class="${!isLogin?'active':''}" data-auth-mode="register">Create account</button>
+            </div>
+            ${isLogin ? `
+              <form id="login-form" class="col entry" style="text-align:left;margin-top:10px;gap:12px;">
+                <div class="field">
+                  <label for="login-phone">Mobile number</label>
+                  <input class="input" id="login-phone" type="tel" placeholder="e.g. 0917 555 0142" required />
+                </div>
+                <div class="field">
+                  <label for="login-pin">Account PIN</label>
+                  <div class="row" style="gap:6px;flex-wrap:nowrap;">
+                    <input class="input" id="login-pin" type="${view.showAuthPin?'text':'password'}" inputmode="numeric" maxlength="6" placeholder="e.g. 1234" required />
+                    <button type="button" class="icon-btn" data-action="toggle-auth-pin" aria-label="Toggle PIN visibility">${icon(view.showAuthPin?'hide':'eye',18)}</button>
+                  </div>
+                </div>
+                <p class="error" hidden style="color:#dc2626;font-size:0.9rem;"></p>
+                <button type="submit" class="btn btn-primary btn-block">Sign in</button>
+              </form>
+              <div class="card-soft" style="text-align:left;margin-top:14px;font-size:0.82rem;">
+                <strong style="display:block;margin-bottom:6px;color:var(--text);">Test Patient Accounts (PIN: <code>1234</code> for all)</strong>
+                <div style="display:grid;gap:4px;color:var(--muted);">
+                  <div>• <strong>Maria Santos</strong> — <code>0917 555 0142</code> (LIVE Lab Today)</div>
+                  <div>• <strong>Roberto Cruz</strong> — <code>0917 555 0198</code> (LIVE Consult Today)</div>
+                  <div>• <strong>Elena Reyes</strong> — <code>0917 555 0231</code> (All Future)</div>
+                  <div>• <strong>Jose Mendoza</strong> — <code>0917 555 0345</code> (All Past Records)</div>
+                </div>
+              </div>
+            ` : `
+              <form id="register-form" class="col entry" style="text-align:left;margin-top:10px;gap:12px;">
+                <div class="field">
+                  <label for="reg-name">Full name</label>
+                  <input class="input" id="reg-name" type="text" placeholder="e.g. Juan Dela Cruz" required />
+                </div>
+                <div class="field">
+                  <label for="reg-phone">Mobile number</label>
+                  <input class="input" id="reg-phone" type="tel" placeholder="e.g. 0917 555 0100" required />
+                </div>
+                <div class="field">
+                  <label for="reg-pin">Create PIN (4 digits)</label>
+                  <input class="input" id="reg-pin" type="password" inputmode="numeric" maxlength="6" placeholder="e.g. 1234" required />
+                </div>
+                <p class="error" hidden style="color:#dc2626;font-size:0.9rem;"></p>
+                <button type="submit" class="btn btn-primary btn-block">Create account</button>
+              </form>
+            `}
+          </section>
+        </main>`;
+      }
+
+      function countActive(list){
+        return list.filter(q=>q.date===TODAY_ISO&&q.status!=='done').length;
+      }
+      function doctorOptions(selectedId){
+        return state.doctors.map(d=>`<option value="${esc(d.id)}" ${d.id===selectedId?'selected':''}>${esc(d.name)} — ${esc(d.specialty)}</option>`).join('');
+      }
+
+      function renderPatientPortal(){
+        const p = getPatient(view.activePatientId);
+        const myLabToday = state.labQueue.find(q=>q.patientId===p.id && q.date===TODAY_ISO);
+        const nowServingLab = state.labQueue.find(q=>q.date===TODAY_ISO && q.status==='serving');
+        const myConsultToday = state.consultQueue.find(q=>q.patientId===p.id && q.date===TODAY_ISO);
+        const myRecords = state.records.filter(r=>r.patientId===p.id);
+        const myNotifs = state.notifications.filter(n=>n.patientId===p.id);
+        let body = '';
+        if(view.patientTab==='lab'){
+          body = `<section class="card"><h2>Lab History</h2>${listRecords(myRecords.filter(r=>r.type==='LAB'),'No lab results yet.',false,3,view.showArchiveLab,'toggle-archive-lab')}</section>`;
+        } else if(view.patientTab==='visits'){
+          body = `<section class="card"><h2>Prescriptions</h2>${listRecords(myRecords.filter(r=>r.type==='RX'),'No prescriptions yet.',false,3,view.showArchiveRx,'toggle-archive-rx')}</section>`;
+        } else if(view.patientTab==='book'){
+          const openDocs = state.doctors.filter(d => d.open || (d.openDates || []).some(dt => dt >= TODAY_ISO));
+          const selDoc = state.doctors.find(d => d.id === view.bookingDoctorId) || openDocs[0] || state.doctors[0];
+          const docLabs = (selDoc.requiredLabs && selDoc.requiredLabs.length) ? selDoc.requiredLabs : getSpecialtyLabs(selDoc.specialty);
+          const needsFasting = docLabs.includes('FBS') || docLabs.includes('Lipid Profile');
+          const leadDays = Math.max(1, Number(selDoc.leadDays) || 1);
+          const computedLabDate = view.bookingDate ? getLabDateForConsult(view.bookingDate, selDoc) : '';
+          const myUpcoming = state.consultQueue.filter(q => q.patientId === p.id && q.date >= TODAY_ISO && q.status !== 'done').sort((a,b) => a.date.localeCompare(b.date));
+          const myUpcomingLabs = state.labQueue.filter(q => q.patientId === p.id && q.date >= TODAY_ISO && q.status !== 'done').sort((a,b) => a.date.localeCompare(b.date));
+          body = `
+            <section class="card col">
+              <h2>Book a Consultation</h2>
+              <p class="subtle">Choose a doctor with open clinic dates. Labs must be done <strong>${leadDays} day${leadDays>1?'s':''} before</strong> your consultation so results are ready.</p>
+              <div class="field">
+                <label for="book-doctor-select">Select Doctor</label>
+                <select class="select" id="book-doctor-select" data-book-doctor style="width:100%;">
+                  ${state.doctors.map(d => {
+                    const count = (d.openDates || []).filter(dt => dt >= TODAY_ISO).length;
+                    return `<option value="${esc(d.id)}" ${d.id===selDoc.id?'selected':''}>${esc(d.name)} — ${esc(d.specialty)} (${count} open ${count===1?'date':'dates'})</option>`;
+                  }).join('')}
+                </select>
+              </div>
+              <div class="field">
+                <label>Available Consultation Dates for ${esc(selDoc.name)}</label>
+                ${renderFollowUpCalendar(selDoc, view.bookingDate, { bookingMode: true })}
+              </div>
+              <div class="card-soft" style="padding:10px 12px;">
+                <strong style="font-size:0.86rem;">Pre-requisite Labs (${leadDays} day${leadDays>1?'s':''} before consult):</strong>
+                <div class="row" style="margin-top:6px;gap:6px;">
+                  ${docLabs.map(t => `<span class="badge badge-blue">${esc(t)}</span>`).join('')}
+                  ${needsFasting ? `<span class="badge badge-amber">Fasting 8–10 hrs required</span>` : ''}
+                </div>
+                ${computedLabDate ? `<div class="subtle" style="margin-top:6px;">Lab date: <strong>${esc(formatDateLabel(computedLabDate))}</strong> → Consult date: <strong>${esc(formatDateLabel(view.bookingDate))}</strong></div>` : ''}
+              </div>
+              <div class="field">
+                <label for="book-reason-input">Reason / Notes (optional)</label>
+                <input class="input" id="book-reason-input" placeholder="e.g. Follow-up checkup, fever, blood pressure review" value="${esc(view.bookingReason)}" />
+              </div>
+              <div class="card-soft between" style="padding:10px 12px;">
+                <div>
+                  <strong style="font-size:0.88rem;">Selected:</strong>
+                  <span class="subtle" style="display:inline;">${view.bookingDate ? esc(selDoc.name) + ' · Lab ' + esc(formatDateLabel(computedLabDate)) + ' → Consult ' + esc(formatDateLabel(view.bookingDate)) : 'Tap a highlighted date above'}</span>
+                </div>
+                <button type="button" class="btn btn-primary btn-sm" data-action="submit-booking" ${view.bookingDate ? '' : 'disabled'}>Request Consultation</button>
+              </div>
+            </section>
+            ${myUpcomingLabs.length ? `<section class="card"><h2>Your Upcoming Lab Tests</h2>${myUpcomingLabs.map(q => `<div class="list-item"><div><strong>${esc((q.tests||[]).join(', '))}</strong><p class="subtle">${esc(formatDateLabel(q.date))} · ${esc(getDoctor(q.doctorId).name)}</p></div>${chip(q.status)}</div>`).join('')}</section>` : ''}
+            ${myUpcoming.length ? `<section class="card"><h2>Your Upcoming Consultations</h2>${myUpcoming.map(q => `<div class="list-item"><div><strong>${esc(getDoctor(q.doctorId).name)}</strong><p class="subtle">${esc(formatDateLabel(q.date))} · ${esc(q.platform || 'Google Meet')}</p></div>${chip(q.status)}</div>`).join('')}</section>` : ''}
+          `;
+        } else if(view.patientTab==='messages'){
+          const msgs = state.messages.filter(m=>m.patientId===p.id);
+          body = `<section class="card col"><h2>Messages</h2>
+            <div class="chat-box">${msgs.length?msgs.map(m=>`<div class="bubble ${m.sender==='patient'?'me':'them'}">${esc(m.text)}${m.photo?`<img src="${esc(m.photo)}" data-zoom-src="${esc(m.photo)}" alt="Attachment">`:''}<div class="subtle" style="font-size:0.7rem;color:${m.sender==='patient'?'#dbeafe':'var(--subtle)'};">${esc(m.time)}</div></div>`).join(''):'<p class="empty">No messages yet.</p>'}</div>
+            ${view.chatPhotoDraft?`<div class="row"><img class="thumb" src="${esc(view.chatPhotoDraft)}" alt="Draft"><button class="quiet" data-action="clear-chat-photo">Remove</button></div>`:''}
+            <div class="row" style="gap:6px;">
+              <input class="input" id="patient-chat-input" style="flex:1;" placeholder="Type a message..." value="${esc(view.chatDraft)}" />
+              <label class="btn btn-sm" style="cursor:pointer;">${icon('photo',17)}<input type="file" accept="image/*" class="file-hidden" data-photo-target="chat"></label>
+              <button class="btn btn-primary btn-sm" data-action="send-patient-chat">Send</button>
+            </div>
+          </section>`;
+        } else {
+          const myFollowUp = (state.followUps || []).find(f => f.patientId === p.id);
+          body = `
+            ${myLabToday?`<section class="card ticket"><div class="between"><strong>Laboratory Queue</strong>${myLabToday.status==='done'?'<span class="badge badge-blue">COMPLETED</span>':'<span class="live-dot">LIVE</span>'}</div>${myLabToday.status==='done'?`<div class="ticket-info"><div>Your number<b>${esc(myLabToday.num)}</b></div><div>Status<b>Completed</b></div></div><p class="ticket-note">Your lab tests are done. You'll be notified once your PDF result is ready.</p>`:`<div class="ticket-info"><div>Now serving<b>${nowServingLab?esc(nowServingLab.num):'—'}</b></div><div>Your number<b>${esc(myLabToday.num)}</b></div></div><p class="visit-detail">Status: ${chip(myLabToday.status)} · Tests: ${esc((myLabToday.tests||[]).join(', '))}</p>`}</section>`:''}
+            ${myConsultToday?`<section class="card ticket"><div class="between"><strong>Video Consultation</strong>${myConsultToday.status==='done'?'<span class="badge badge-blue">COMPLETED</span>':'<span class="live-dot">LIVE</span>'}</div><div class="ticket-info"><div>Your number<b>${esc(myConsultToday.num)}</b></div><div>Doctor<b>${esc(getDoctor(myConsultToday.doctorId).name)}</b></div></div>${myConsultToday.status==='done'?'<p class="ticket-note">This consultation has been completed. The video link is now closed.</p>':roomLink(getDoctor(myConsultToday.doctorId))}</section>`:''}
+            ${myFollowUp?`<section class="card" style="border-left:5px solid var(--green);">
+              <div class="between"><strong>Next Follow-Up</strong><span class="badge badge-${myFollowUp.status==='scheduled'?'green':'amber'}">${myFollowUp.status==='scheduled'?'Scheduled':'Pending schedule'}</span></div>
+              <p style="margin-top:8px;font-weight:700;">${esc(formatDateLabel(myFollowUp.date))} · ${esc(myFollowUp.doctorName)}</p>
+              ${myFollowUp.labs&&myFollowUp.labs.length?`<div class="row" style="margin-top:8px;gap:6px;">${myFollowUp.labs.map(t=>`<span class="badge badge-blue">${esc(t)}</span>`).join('')}${myFollowUp.fasting?'<span class="badge badge-amber">Fasting 8–10 hrs required</span>':''}</div>`:''}
+              ${myFollowUp.note?`<p class="ticket-note" style="margin-top:10px;">${esc(myFollowUp.note)}</p>`:''}
+            </section>`:''}
+            <section class="card"><h2>Recent updates</h2>${myNotifs.length?myNotifs.map(n=>`<div class="list-item"><div><strong>${esc(n.title)}</strong><p class="subtle">${esc(n.body)}</p></div><span class="subtle">${esc(n.time)}</span></div>`).join(''):'<p class="empty">No recent updates.</p>'}</section>
+            <section class="card"><h2>Clinic Announcements</h2>${state.broadcasts.map(b=>`<div class="card-soft" style="margin-bottom:8px;"><p>${esc(b.text)}</p><span class="subtle">${esc(b.date)}</span></div>`).join('')||'<p class="empty">No announcements.</p>'}</section>
+          `;
+        }
+        return `<main class="main">${pageHead(p.name, p.statusLabel || p.phone, '', p)}${body}</main>${nav(view.patientTab,'ptab',[['home','home','Home'],['book','calendar','Book'],['lab','lab','Lab'],['visits','file','Visits'],['messages','messages','Messages']])}`;
+      }
+
+      function renderSecretaryPortal(tools=false){
+        const labels = { today:'Queues', schedules:'Schedules', messages:'Messages', patients:'Patients' };
+        let body = '';
+        if(view.secTab==='today'){
+          const pendingFu = (state.followUps || []).filter(f => f.status !== 'scheduled');
+          body = `
+          ${pendingFu.length ? `<section class="card card-warning col" style="gap:8px;">
+            <div class="between"><h2 style="margin:0;">Pending Follow-Up Requests (${pendingFu.length})</h2><span class="badge badge-amber">From Doctor</span></div>
+            ${pendingFu.map(f => `<div class="card-soft between" style="background:#fff;gap:10px;">
+              <div>
+                <strong>${esc(f.patientName)}</strong> <span class="subtle" style="display:inline;">· ${esc(f.doctorName)}</span>
+                <div class="subtle">Follow-up: <strong>${esc(formatDateLabel(f.date))}</strong>${f.labs&&f.labs.length?' · Labs: '+esc(f.labs.join(', ')):''}${f.fasting?' (Fasting 8–10 hrs)':''}</div>
+                ${f.note?`<div class="subtle">${esc(f.note)}</div>`:''}
+              </div>
+              <button class="btn btn-primary btn-sm" data-schedule-followup="${esc(f.id)}">Schedule to Queue</button>
+            </div>`).join('')}
+          </section>` : ''}
+          <div class="queue-tabs">
+            <button class="${view.secTodaySub==='lab'?'active':''}" data-sec-sub="lab">${icon('lab',18)} Lab <span>${countActive(state.labQueue)}</span></button>
+            <button class="${view.secTodaySub==='consult'?'active':''}" data-sec-sub="consult">${icon('video',18)} Consults <span>${countActive(state.consultQueue)}</span></button>
+          </div>${queuePanel(view.secTodaySub, false)}`;
+        } else if(view.secTab==='schedules'){
+          body = `<div class="col">${state.doctors.map(d=>{
+            const open = view.expandedScheduleDocId===d.id;
+            const docLabs = (d.requiredLabs && d.requiredLabs.length) ? d.requiredLabs : getSpecialtyLabs(d.specialty);
+            return `<section class="card">
+              <div class="between">
+                <div>
+                  <strong>${esc(d.name)}</strong>
+                  <p class="subtle">${esc(d.specialty)} · ${esc(d.days)} (${esc(d.cutoff)})</p>
+                  <div class="row" style="margin-top:6px;gap:4px;">${docLabs.map(t=>`<span class="badge badge-blue">${esc(t)}</span>`).join('')}</div>
+                </div>
+                <div class="row">
+                  <button class="btn btn-sm ${d.open?'btn-success':''}" data-toggle-doc-open="${esc(d.id)}">${d.open?'Open':'On Leave'}</button>
+                  <button class="btn btn-sm" data-toggle-doc-sched="${esc(d.id)}">${open?'Hide':'Manage'}</button>
+                </div>
+              </div>
+              ${open?`<div class="accordion-body col" style="margin-top:10px;">
+                ${renderFollowUpCalendar(d, '', { scheduleMode: true })}
+                <div class="col" style="gap:6px;margin-top:6px;">
+                  <div class="between">
+                    <strong style="font-size:0.84rem;">Default required labs for ${esc(d.name)} (${esc(d.specialty)})</strong>
+                    <button type="button" class="quiet" style="padding:2px 6px;font-size:0.78rem;" data-reset-doc-labs="${esc(d.id)}">Reset to specialty default</button>
+                  </div>
+                  <div class="checkbox-grid">
+                    ${ALL_LAB_TESTS.map(t=>`<label class="check-pill"><input type="checkbox" value="${esc(t)}" data-doc-lab="${esc(d.id)}" ${docLabs.includes(t)?'checked':''}> ${esc(t)}</label>`).join('')}
+                  </div>
+                </div>
+              </div>`:''}
+            </section>`;
+          }).join('')}</div>`;
+        } else if(view.secTab==='messages'){
+          const sel = getPatient(view.selectedChatPatientId);
+          const msgs = state.messages.filter(m=>m.patientId===sel.id);
+          const isAdmin = view.role === 'admin';
+          const effectiveMsgSub = (isAdmin && view.secMsgSub === 'chats') ? 'staff' : view.secMsgSub;
+          const staffTargets = [
+            { id: 'staff-secretary', name: 'Secretary', role: 'Front Desk' },
+            ...state.doctors.map(d => ({ id: 'staff-' + d.id, name: d.name, role: d.specialty }))
+          ];
+          const selStaff = staffTargets.find(s => s.id === view.selectedStaffChatId) || staffTargets[0];
+          const staffMsgs = state.messages.filter(m => m.patientId === selStaff.id);
+          body = `
+            <div class="seg">
+              ${!isAdmin ? `<button class="${effectiveMsgSub==='chats'?'active':''}" data-sec-msg="chats">Patients</button>` : ''}
+              <button class="${effectiveMsgSub==='staff'?'active':''}" data-sec-msg="staff">${isAdmin ? 'Secretary & Doctors' : 'Doctors & Admin'}</button>
+              <button class="${effectiveMsgSub==='broadcast'?'active':''}" data-sec-msg="broadcast">Announcements</button>
+            </div>
+            ${effectiveMsgSub==='chats' && !isAdmin ? `
+              <div class="card col">
+                <select class="select" data-sec-chat-patient style="width:100%;">${state.patients.map(p=>`<option value="${esc(p.id)}" ${p.id===sel.id?'selected':''}>${esc(p.name)} (${esc(p.phone)})</option>`).join('')}</select>
+                <div class="chat-box">${msgs.length?msgs.map(m=>`<div class="bubble ${m.sender==='secretary'?'me':'them'}">${esc(m.text)}<div class="subtle" style="font-size:0.7rem;color:${m.sender==='secretary'?'#dbeafe':'var(--subtle)'};">${esc(m.sender === 'admin' ? 'Admin · ' : m.sender === 'secretary' ? 'Secretary · ' : '')}${esc(m.time)}</div></div>`).join(''):'<p class="empty">No messages yet.</p>'}</div>
+                <div class="row" style="gap:6px;">
+                  <input class="input" id="sec-chat-input" style="flex:1;" placeholder="Reply to ${esc(sel.name)}..." value="${esc(view.chatDraft)}" />
+                  <button class="btn btn-primary btn-sm" data-action="send-sec-chat">Send</button>
+                </div>
+              </div>
+            ` : effectiveMsgSub==='staff' ? `
+              <div class="card col">
+                <select class="select" data-staff-chat-target style="width:100%;">${staffTargets.map(s=>`<option value="${esc(s.id)}" ${s.id===selStaff.id?'selected':''}>${esc(s.name)} — ${esc(s.role)}</option>`).join('')}</select>
+                <div class="chat-box">${staffMsgs.length?staffMsgs.map(m=>{const mine = m.sender === (isAdmin ? 'admin' : 'secretary'); return `<div class="bubble ${mine?'me':'them'}">${esc(m.text)}<div class="subtle" style="font-size:0.7rem;color:${mine?'#dbeafe':'var(--subtle)'};">${esc(m.sender.toUpperCase())} · ${esc(m.time)}</div></div>`;}).join(''):`<p class="empty">No messages with ${esc(selStaff.name)} yet.</p>`}</div>
+                <div class="row" style="gap:6px;">
+                  <input class="input" id="staff-chat-input" style="flex:1;" placeholder="Message ${esc(selStaff.name)}..." value="${esc(view.chatDraft)}" />
+                  <button class="btn btn-primary btn-sm" data-action="send-staff-chat">Send</button>
+                </div>
+              </div>
+            ` : `
+              <div class="card col">
+                <h3>New announcement (all patients)</h3>
+                ${view.broadcastPhotoDraft?`<div class="row"><img class="thumb" alt="Announcement image" src="${esc(view.broadcastPhotoDraft)}"><button class="quiet" data-action="clear-broadcast-photo">Remove</button></div>`:''}
+                <textarea class="textarea" id="broadcast-input" placeholder="Type clinic notice or promo...">${esc(view.broadcastDraft)}</textarea>
+                <div class="row">
+                  <label class="btn btn-sm" style="cursor:pointer;">
+                    Add image
+                    <input type="file" accept="image/*" class="file-hidden" data-photo-target="broadcast" />
+                  </label>
+                  <button class="btn btn-primary btn-sm" data-action="send-broadcast">Send to all</button>
+                </div>
+              </div>
+            `}
+          `;
+        } else {
+          const filtered = state.patients.filter(p => (p.name + ' ' + p.phone).toLowerCase().includes(view.patientSearch.toLowerCase()));
+          body = `
+            <div class="seg">
+              <button class="${view.secPatientView !== 'by_doctor' ? 'active' : ''}" data-sec-pview="list">All accounts (${filtered.length})</button>
+              <button class="${view.secPatientView === 'by_doctor' ? 'active' : ''}" data-sec-pview="by_doctor">Grouped by Doctor &amp; Dates</button>
+            </div>
+            ${view.secPatientView === 'by_doctor' ? `
+              <div class="col">
+                ${state.doctors.map(d => {
+                  const visits = state.consultQueue.filter(q => q.doctorId === d.id);
+                  const assigned = state.patients.filter(p => p.primaryDoctorId === d.id);
+                  const byDate = groupByDate(visits);
+                  if (!assigned.length && !visits.length) return '';
+                  return `
+                    <div class="card col">
+                      <div class="between">
+                        <div>
+                          <h3 style="margin:0;">${esc(d.name)}</h3>
+                          <span class="subtle">${esc(d.specialty)} · ${(d.openDates || []).length} open dates</span>
+                        </div>
+                        <span class="badge badge-${d.open ? 'green' : 'gray'}">${d.open ? 'Open' : 'On Leave'}</span>
+                      </div>
+                      ${byDate.length ? byDate.map(g => `
+                        <div class="card-soft" style="padding:10px 12px;">
+                          <div class="between" style="margin-bottom:6px;">
+                            <strong style="font-size:0.88rem;">${esc(formatDateLabel(g.date))}</strong>
+                            <span class="badge badge-blue">${g.items.length} ${g.items.length === 1 ? 'patient' : 'patients'}</span>
+                          </div>
+                          ${g.items.map(q => `
+                            <div class="between" style="padding:3px 0;font-size:0.86rem;">
+                              <span>${esc(q.patientName)} <span class="subtle" style="display:inline;">(${esc(q.num)})</span></span>
+                              ${chip(q.status)}
+                            </div>
+                          `).join('')}
+                        </div>
+                      `).join('') : '<p class="subtle">No dated consultations yet.</p>'}
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            ` : `
+              <div class="card col">
+                <input class="input" placeholder="Search patient by name or phone..." value="${esc(view.patientSearch)}" data-patient-search />
+                ${filtered.map(p => {
+                  const open = view.expandedSecPatientId === p.id;
+                  const revealed = !!view.revealedPins[p.id];
+                  return `
+                    <div class="list-item" style="flex-direction:column;align-items:stretch;">
+                      <div class="between">
+                        <div>
+                          <strong>${esc(p.name)}</strong>
+                          <span class="subtle">${esc(p.phone)} · ${esc(p.statusLabel || 'Patient')}</span>
+                        </div>
+                        <button type="button" class="btn btn-sm" data-toggle-sec-patient="${esc(p.id)}">${open ? 'Hide' : 'Manage'}</button>
+                      </div>
+                      ${open ? `
+                        <div class="row" style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);">
+                          <span class="subtle" style="display:inline;">PIN: <strong>${revealed ? esc(p.pin) : '••••'}</strong></span>
+                          <button type="button" class="btn btn-sm" data-toggle-pin="${esc(p.id)}">${revealed ? 'Hide' : 'Show'}</button>
+                          <button type="button" class="btn btn-sm" data-reset-pin="${esc(p.id)}">Reset to 1234</button>
+                        </div>
+                      ` : ''}
+                    </div>
+                  `;
+                }).join('') || '<p class="empty">No matching patients found.</p>'}
+              </div>
+            `}
+          `;
+        }
+
+        const items=[['today','queue','Queues'],['schedules','calendar','Schedules'],['messages','messages','Messages'],['patients','users','Patients']];
+        if(tools){
+          const toolItems = view.role === 'admin' ? items.filter(([id]) => id !== 'messages') : items;
+          return `<div class="seg">${toolItems.map(([id,ic,label])=>`<button data-stab="${id}" class="${view.secTab===id?'active':''}">${label}</button>`).join('')}</div>${body}`;
+        }
+        return `<main class="main">${pageHead(labels[view.secTab],'Secretary · '+niceDate(TODAY_ISO))}${body}</main>${nav(view.secTab,'stab',items)}`;
+      }
+
+      function renderDoctorPortal(){
+        const doc=getDoctor(view.activeDoctorId);
+        const head=pageHead(doc.name,doc.specialty+' · '+(doc.open?'Available':'On leave'),roomLink(doc),doc);
+        let body='';
+        if (view.docTab === 'profile') {
+          body += `
+            <div class="card col">
+              <h2>${esc(doc.name)}</h2>
+              <p class="muted">${esc(doc.specialty)} · ${esc(doc.prc)}</p>
+              <p class="muted">Schedule: ${esc(doc.days)} (Cutoff ${esc(doc.cutoff)})</p>
+              <div class="field">
+                <label for="doc-room-link">Default Room (${esc(doc.platform)})</label>
+                <input class="input" id="doc-room-link" type="url" data-doc-link="${esc(doc.id)}" value="${esc(doc.meetingLink)}" />
+              </div>
+            </div>
+          `;
+        } else if (view.docTab === 'messages') {
+          const threadId = 'staff-' + doc.id;
+          const msgs = state.messages.filter(m => m.patientId === threadId);
+          body += `
+            <div class="card col">
+              <h2>Messages (Secretary &amp; Admin)</h2>
+              <div class="chat-box">${msgs.length ? msgs.map(m => {
+                const mine = m.sender === 'doctor';
+                return `<div class="bubble ${mine?'me':'them'}">${esc(m.text)}<div class="subtle" style="font-size:0.7rem;color:${mine?'#dbeafe':'var(--subtle)'};">${esc(m.sender.toUpperCase())} · ${esc(m.time)}</div></div>`;
+              }).join('') : '<p class="empty">No messages from Secretary or Admin yet.</p>'}</div>
+              <div class="row" style="gap:6px;">
+                <input class="input" id="doc-chat-input" style="flex:1;" placeholder="Reply to Secretary / Admin..." value="${esc(view.chatDraft)}" />
+                <button class="btn btn-primary btn-sm" data-action="send-doc-chat">Send</button>
+              </div>
+            </div>
+          `;
+        } else if (view.docTab === 'my_patients') {
+          const dpQuery = (view.docPatientSearch || '').trim().toLowerCase();
+          const dpRange = view.docPatientRange || 'today';
+          const dpDate = view.docPatientDate || '';
+          const patientMap = {};
+          state.patients.filter(p => p.primaryDoctorId === doc.id).forEach(p => { patientMap[p.id] = p; });
+          state.consultQueue.filter(q => q.doctorId === doc.id).forEach(q => {
+            if (!patientMap[q.patientId]) {
+              const found = state.patients.find(p => p.id === q.patientId);
+              patientMap[q.patientId] = found || { id: q.patientId, name: q.patientName, phone: 'Walk-in', statusLabel: q.status, clinicalNote: '' };
+            }
+          });
+          const docPatients = Object.values(patientMap)
+            .sort((a, b) => a.name.localeCompare(b.name))
+            .filter(p => {
+              const matchesText = !dpQuery || (p.name + ' ' + (p.phone || '')).toLowerCase().includes(dpQuery);
+              if (!matchesText) return false;
+              if (dpRange === 'all' && !dpDate) return true;
+              const visits = state.consultQueue.filter(q => q.patientId === p.id && q.doctorId === doc.id);
+              const recs = state.records.filter(r => r.patientId === p.id);
+              const dxs = (state.diagnoses || []).filter(dx => dx.patientId === p.id);
+              return visits.some(v => matchesDateRange(v.date, dpRange, dpDate))
+                || recs.some(r => matchesDateRange(r.date, dpRange, dpDate))
+                || dxs.some(dx => matchesDateRange(dx.date, dpRange, dpDate));
+            });
+          body += `
+            <div class="card">
+              <div class="between" style="margin-bottom:8px;">
+                <h2>My patients (${docPatients.length})</h2>
+                <span class="subtle">Compact table · defaults to Today</span>
+              </div>
+              <div class="seg" style="margin-bottom:10px;">
+                ${[['today','Today'],['week','This Week'],['month','This Month'],['all','All']].map(([k,lbl])=>`<button class="${dpRange===k&&!dpDate?'active':''}" data-doc-prange="${k}">${lbl}</button>`).join('')}
+              </div>
+              <div class="row" style="margin-bottom:12px;gap:8px;">
+                <input class="input" style="flex:2;min-width:160px;" placeholder="Search patient by name or phone..." value="${esc(view.docPatientSearch)}" data-doc-psearch />
+                <input class="input" type="date" style="flex:1;min-width:145px;" value="${esc(dpDate)}" data-doc-pdate aria-label="Filter by date" />
+                ${(dpQuery || dpDate) ? `<button class="btn btn-sm" data-action="clear-doc-pfilter">Clear</button>` : ''}
+              </div>
+              ${docPatients.length ? `
+                <div style="overflow-x:auto;">
+                  <table style="width:100%;border-collapse:collapse;font-size:0.88rem;">
+                    <thead>
+                      <tr style="border-bottom:2px solid var(--border);text-align:left;color:var(--subtle);font-size:0.78rem;text-transform:uppercase;">
+                        <th style="padding:8px 6px;">Patient Name</th>
+                        <th style="padding:8px 6px;">Phone</th>
+                        <th style="padding:8px 6px;text-align:center;">Lab</th>
+                        <th style="padding:8px 6px;text-align:center;">Rx</th>
+                        <th style="padding:8px 6px;text-align:center;">DX</th>
+                        <th style="padding:8px 6px;text-align:right;">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      ${docPatients.map(p => {
+                        const open = view.expandedDocDirectoryId === p.id;
+                        const recs = state.records.filter(r => r.patientId === p.id);
+                        const dxs = (state.diagnoses || []).filter(dx => dx.patientId === p.id).sort((a, b) => b.date.localeCompare(a.date));
+                        const visits = state.consultQueue.filter(q => q.patientId === p.id && q.doctorId === doc.id);
+                        return `
+                          <tr style="border-bottom:1px solid var(--border);${open ? 'background:#eff6ff;' : ''}">
+                            <td style="padding:10px 6px;font-weight:700;">${esc(p.name)}</td>
+                            <td style="padding:10px 6px;color:var(--muted);">${esc(p.phone || 'Walk-in')}</td>
+                            <td style="padding:10px 6px;text-align:center;">${recs.filter(r=>r.type==='LAB').length}</td>
+                            <td style="padding:10px 6px;text-align:center;">${recs.filter(r=>r.type==='RX').length}</td>
+                            <td style="padding:10px 6px;text-align:center;">${dxs.length}</td>
+                            <td style="padding:10px 6px;text-align:right;"><button class="btn btn-sm ${open?'':'btn-primary'}" data-toggle-doc-dir="${esc(p.id)}">${open ? 'Hide' : 'View'}</button></td>
+                          </tr>
+                          ${open ? `
+                            <tr>
+                              <td colspan="6" style="padding:12px;background:#f8fafc;border-bottom:1px solid var(--border);">
+                                <div class="col" style="gap:10px;">
+                                  <div>
+                                    <strong style="font-size:0.84rem;">Lab Results (${recs.filter(r=>r.type==='LAB').length})</strong>
+                                    ${recs.filter(r=>r.type==='LAB').map(r=>`<button class="list-item" style="margin-top:4px;margin-bottom:0;padding:8px 10px;" data-open-record="${esc(r.id)}"><span style="font-size:0.84rem;"><strong>${esc(r.title)}</strong> · ${esc(formatDateLabel(r.date))}</span><span class="badge badge-blue">LAB</span></button>`).join('') || '<p class="subtle" style="margin-top:2px;">No lab results yet.</p>'}
+                                  </div>
+                                  <div>
+                                    <strong style="font-size:0.84rem;">Prescriptions (${recs.filter(r=>r.type==='RX').length})</strong>
+                                    ${recs.filter(r=>r.type==='RX').map(r=>`<button class="list-item" style="margin-top:4px;margin-bottom:0;padding:8px 10px;" data-open-record="${esc(r.id)}"><span style="font-size:0.84rem;"><strong>${esc(r.title)}</strong> · ${esc(formatDateLabel(r.date))}</span><span class="badge badge-green">RX</span></button>`).join('') || '<p class="subtle" style="margin-top:2px;">No prescriptions yet.</p>'}
+                                  </div>
+                                  <div>
+                                    <strong style="font-size:0.84rem;">Diagnosis History (${dxs.length})</strong>
+                                    ${dxs.map(dx=>`<div class="card-soft" style="margin-top:4px;padding:8px 10px;font-size:0.84rem;"><strong>${esc(dx.diagnosis)}</strong> · ${esc(formatDateLabel(dx.date))}</div>`).join('') || '<p class="subtle" style="margin-top:2px;">No diagnosis records yet.</p>'}
+                                  </div>
+                                  <div>
+                                    <strong style="font-size:0.84rem;">Consult Visits (${visits.length})</strong>
+                                    ${visits.map(v=>`<div class="between" style="padding:3px 0;font-size:0.84rem;"><span>${esc(formatDateLabel(v.date))} · ${esc(v.num)}</span>${chip(v.status)}</div>`).join('') || '<p class="subtle" style="margin-top:2px;">No consultations recorded.</p>'}
+                                  </div>
+                                </div>
+                              </td>
+                            </tr>
+                          ` : ''}
+                        `;
+                      }).join('')}
+                    </tbody>
+                  </table>
+                </div>
+              ` : '<p class="empty">No matching patients found for this date range.</p>'}
+            </div>
+          `;
+        } else body=queuePanel('consult',true);
+        return `<main class="main">${head}${body}</main>${nav(view.docTab,'dtab',[['queue','queue','Queue'],['my_patients','users','My patients'],['messages','messages','Messages'],['profile','patient','Profile']])}`;
+      }
+
+      function queuePanel(kind,doctor=false){
+        const lab=kind==='lab',docId=doctor?getDoctor(view.activeDoctorId).id:view.secDocFilter;
+        const list=lab?state.labQueue:state.consultQueue.filter(q=>!docId||docId==='all'||q.doctorId===docId);
+        const filter=doctor?view.docFilter:view.secQueueFilter;
+        const query=(doctor?view.docQueueSearch:view.secQueueSearch)||'';
+        const search=query.trim().toLowerCase();
+        const grouped={today:list.filter(q=>q.date===TODAY_ISO&&q.status!=='done'),future:list.filter(q=>q.date>TODAY_ISO&&q.status!=='done'),done:list.filter(q=>q.status==='done'),by_date:list.filter(q=>[q.patientName,q.num,q.date,niceDate(q.date),getDoctor(q.doctorId).name].join(' ').toLowerCase().includes(search))};
+        const tabs=[['today','Today'],['future','Upcoming'],['done','Done'],['by_date','Search']];
+        const rows=grouped[filter],today=filter==='today';
+        const selectDoc=!lab&&!doctor?`<select class="select" aria-label="Filter by doctor" data-sec-doc-filter><option value="all">All doctors</option>${doctorOptions(docId)}</select>`:'';
+        function renderRow(q){
+          const person=esc(q.patientName), id=esc(q.id),d=getDoctor(q.doctorId),done=q.status==='done';
+          const details=[doctor?'':d.name,lab?q.tests.join(', '):q.platform,!today?niceDate(q.date):''].filter(Boolean).join(' · ');
+          const expanded=doctor&&view.expandedDocPatientId===q.id;
+          let actions='';
+          if(doctor){
+            actions=`<button class="btn btn-sm ${expanded?'':'btn-primary'}" aria-expanded="${expanded}" data-toggle-doc-patient="${id}">${expanded?'Close chart':'Open chart'}</button>`;
+          }else if(lab){
+            const rec=state.records.find(r=>r.patientId===q.patientId&&r.type==='LAB'&&r.date===q.date);
+            if(done||(filter==='by_date'&&q.date<=TODAY_ISO))actions=`${rec?`<button class="btn btn-sm" data-open-record="${esc(rec.id)}">View result</button>`:''}<button class="btn btn-sm btn-primary" data-sec-upload-lab="${id}">${rec?'Upload again':'Upload result'}</button>`;
+            else if(today)actions=`<button class="btn btn-sm ${q.status==='serving'?'btn-success':''}" data-sec-lab-done="${id}">${icon('check',16)} Mark done</button>`;
+          }else if(!done&&today){
+            const inCall=['in_call','called'].includes(q.status);
+            actions=`${q.status==='waiting'?`<button class="btn btn-sm" data-cq-prep="${id}">Prep next</button>`:''}
+            ${!inCall?`<button class="btn btn-sm btn-primary" data-cq-call="${id}">Call to join</button>`:''}
+            <button class="btn btn-sm ${inCall?'btn-success':''}" data-cq-done="${id}">Mark done</button>`;
+          }
+          return `<div class="queue-row ${['serving','in_call','called'].includes(q.status)?'now':''}">
+              <div class="line"><div class="person"><div class="number">${q.num==='Scheduled'?icon('calendar',20):esc(q.num.replace(/.*#/,'#'))}</div>
+              <div><strong>${person}</strong><p class="subtle">${esc(details)}</p></div></div>
+              ${chip(q.status)}${actions?`<div class="row line-actions">${actions}</div>`:''}</div>
+              ${expanded?chart(q):''}
+            </div>`;
+        }
+        let listHtml=rows.map(renderRow).join('');
+        if(filter==='by_date'||filter==='future')listHtml=groupByDate(rows).map(g=>{
+          const key=(doctor?'doc':kind)+'-'+filter+'-'+g.date;
+          const open=!!view.expandedArchiveDates[key]||(filter==='by_date'&&!!search);
+          return `<button class="list-item" data-toggle-archive-date="${esc(key)}" aria-expanded="${open}"><strong>${niceDate(g.date)}</strong><span class="badge badge-blue">${g.items.length} ${g.items.length===1?'patient':'patients'} ${open?'▾':'▸'}</span></button>${open?g.items.map(renderRow).join(''):''}`;
+        }).join('');
+        const title=doctor?'Consultation queue':lab?'Laboratory':'Consultations';
+        return `<section class="card queue-panel">
+          <div class="between queue-head"><h2>${title}</h2>
+            <div class="row">${selectDoc}
+              ${today&&!doctor?`${lab?`<button class="btn btn-primary" data-action="sec-next-lab" ${rows.some(q=>q.status==='waiting')?'':'disabled'}>Call next patient</button>`:''}`:''}
+              ${doctor?`<span class="subtle">${niceDate(TODAY_ISO)}</span>`:''}
+            </div>
+          </div>
+          <div class="filters">${tabs.map(([key,label])=>`<button class="${filter===key?'active':''}" data-${doctor?'doc-filter':'sec-qfilter'}="${key}">${label} ${key==='by_date'?'':`<span>${grouped[key].length}</span>`}</button>`).join('')}</div>
+          ${filter==='by_date'?`<input class="input" placeholder="Search by name, date or number" aria-label="Search queue" value="${esc(query)}" data-${doctor?'doc':'sec'}-qsearch>`:''}
+          ${listHtml||'<p class="empty">No patients in this view.</p>'}
+        </section>`;
+      }
+
+      function chart(q){
+        const id=esc(q.id);
+        const records=state.records.filter(r=>r.patientId===q.patientId);
+        const diagnoses=(state.diagnoses||[]).filter(dx=>dx.patientId===q.patientId).sort((a,b)=>b.date.localeCompare(a.date));
+        const doc=getDoctor(q.doctorId||view.activeDoctorId);
+        const draft=ensureFuDraft(q.patientId);
+        return `<div class="chart col">
+          <section><h3>Lab results and prescriptions</h3>${listRecords(records)}</section>
+          <section>
+            <h3>Diagnosis history</h3>
+            ${diagnoses.length ? diagnoses.map(dx => `
+              <div class="card-soft" style="margin-bottom:8px;padding:10px 12px;">
+                <strong>${esc(dx.diagnosis)}</strong>
+                <div class="subtle">${esc(formatDateLabel(dx.date))} · ${esc(dx.doctorName)}</div>
+              </div>
+            `).join('') : '<p class="subtle">No diagnosis records yet.</p>'}
+            <div class="row" style="margin-top:12px;gap:8px;">
+              <input class="input" id="dx-title-input" style="flex:1;" placeholder="Enter diagnosis..." />
+              <button class="btn btn-primary btn-sm" data-action="save-diagnosis">Save</button>
+            </div>
+          </section>
+          <section><h3>Prescription (PDF)</h3>
+            ${view.rxDraftPhoto?`<div class="row"><span class="badge badge-green">${icon('file',16)} PDF ready to send</span><a class="btn btn-sm" href="${esc(view.rxDraftPhoto)}" target="_blank" rel="noopener noreferrer">Preview PDF</a><button class="quiet" data-action="clear-rx-photo">Remove</button></div>`:''}
+            <div class="row"><label class="btn btn-sm" style="cursor:pointer;">${icon('file',17)} Attach PDF<input type="file" data-photo-target="rx" accept="application/pdf,.pdf" class="file-hidden"></label>
+            <button class="btn btn-primary btn-sm" data-action="submit-rx" ${view.rxDraftPhoto?'':'disabled'}>Send prescription</button></div>
+          </section>
+          <section><h3>Follow-up date &amp; required labs</h3>
+            <div class="subtle" style="margin-bottom:6px;">Unchecked by default — select labs based on diagnosis for <strong>${esc(doc.name)}</strong> (${esc(doc.specialty)}). Saved automatically when you finish consultation.</div>
+            <div class="col" style="gap:8px;">
+              <div class="field">
+                <label>Follow-up consult date (select an open clinic day)</label>
+                <input type="hidden" id="fu-date-input" value="${esc(draft.date)}" />
+                ${renderFollowUpCalendar(doc, draft.date)}
+              </div>
+              <div class="checkbox-grid">
+                ${ALL_LAB_TESTS.map(t=>`<label class="check-pill"><input type="checkbox" value="${esc(t)}" data-fu-lab ${draft.labs.includes(t)?'checked':''}> ${esc(t)}</label>`).join('')}
+              </div>
+              <input class="input" id="fu-note-input" placeholder="Optional note (e.g. Do labs 1–2 days before consult)" value="${esc(draft.note)}" />
+              <div class="card-soft" style="padding:10px 12px;font-size:0.84rem;">
+                <strong>Summary to share (Lab &amp; Rx only — diagnosis stays in Doctor/Admin chart):</strong>
+                <div class="subtle" style="margin-top:4px;">Follow-up date: <strong>${draft.date ? esc(formatDateLabel(draft.date)) : 'Not selected yet'}</strong></div>
+                <div class="subtle">Required labs: <strong>${draft.labs.length ? esc(draft.labs.join(', ')) : 'None'}</strong>${(draft.labs.includes('FBS')||draft.labs.includes('Lipid Profile'))?' · <span style="color:var(--amber);font-weight:700;">Fasting 8–10 hrs</span>':''}</div>
+                <div class="subtle">Prescription (PDF): <strong>${view.rxDraftPhoto ? 'Attached (sent separately)' : 'None attached'}</strong></div>
+                <div class="subtle">Diagnoses saved in chart: <strong>${diagnoses.length}</strong></div>
+              </div>
+            </div>
+          </section>
+          ${q.status!=='done'&&q.date===TODAY_ISO?`<div><button class="btn btn-success" data-cq-done="${id}">Finish consultation</button></div>`:''}
+        </div>`;
+      }
+
+      function renderAdminPortal(){
+        const tabs=[['overview','grid','Overview'],['messages','messages','Messages'],['sec_tools','queue','Clinic tools'],['records','file','Records'],['audit','time','Activity']];
+        const active=view.adminTab==='diagnoses'?'records':view.adminTab;
+        const log=limit=>state.auditLog.slice(0,limit).map(a=>`<div class="log"><div class="between"><strong>${esc(a.actor)}</strong><span class="subtle">${esc(a.time)}</span></div><p class="muted">${esc(a.action)}</p></div>`).join('')||'<p class="empty">No activity yet.</p>';
+        const metrics=[['lab','Lab queue',countActive(state.labQueue),'sec_tools','lab'],['video','Consultations',countActive(state.consultQueue),'sec_tools','consult'],['users','Patient accounts',state.patients.length,'sec_tools','patients'],['file','Records',state.records.length,'records','']];
+        let body='';
+        if(active==='overview'){
+          body=`<div class="metrics">${metrics.map(([ic,name,val,target,sub],i)=>`<button class="card metric" data-atab="${target}" data-shortcut="${sub}"><span class="tile tint${i}">${icon(ic,23)}</span><span>${name}<b>${val}</b></span></button>`).join('')}</div>
+          <section class="card"><div class="between"><h2>Doctors</h2><button class="quiet" data-atab="sec_tools" data-shortcut="schedules">Schedules</button></div>
+          ${state.doctors.map(d=>`<div class="list-item"><div><strong>${esc(d.name)}</strong><p class="subtle">${esc(d.specialty)}</p></div><span class="badge badge-${d.open?'green':'gray'}">${d.open?'Available':'On leave'}</span></div>`).join('')}</section>`;
+        }else if(active==='messages'){
+          const prevSecTab = view.secTab;
+          view.secTab = 'messages';
+          body = renderSecretaryPortal(true);
+          view.secTab = prevSecTab;
+        }else if(active==='sec_tools')body=renderSecretaryPortal(true);
+        else if(active==='records'){
+          const q = (view.adminRecordSearch || '').trim().toLowerCase();
+          const qDate = view.adminDxDate || '';
+          const recRange = view.adminRecRange || 'today';
+          const patientMap = {};
+          state.patients.forEach(p => { patientMap[p.id] = { id: p.id, name: p.name, phone: p.phone, doctorId: p.primaryDoctorId }; });
+          [...state.labQueue, ...state.consultQueue].forEach(item => {
+            if (!patientMap[item.patientId]) {
+              patientMap[item.patientId] = { id: item.patientId, name: item.patientName, phone: 'Walk-in', doctorId: item.doctorId };
+            }
+          });
+          const allPatients = Object.values(patientMap)
+            .sort((a, b) => a.name.localeCompare(b.name))
+            .filter(p => {
+              const recs = state.records.filter(r => r.patientId === p.id);
+              const dxs = (state.diagnoses || []).filter(dx => dx.patientId === p.id);
+              const visits = [...state.labQueue, ...state.consultQueue].filter(v => v.patientId === p.id);
+              const matchesText = !q || [
+                p.name, p.phone || '',
+                ...recs.map(r => r.title + ' ' + (r.doctorName || '')),
+                ...dxs.map(dx => dx.diagnosis + ' ' + (dx.doctorName || ''))
+              ].join(' ').toLowerCase().includes(q);
+              if (!matchesText) return false;
+              if (recRange === 'all' && !qDate) return true;
+              return recs.some(r => matchesDateRange(r.date, recRange, qDate))
+                || dxs.some(dx => matchesDateRange(dx.date, recRange, qDate))
+                || visits.some(v => matchesDateRange(v.date, recRange, qDate));
+            });
+          body = `
+            <section class="card">
+              <div class="between" style="margin-bottom:8px;">
+                <h2>Patient records &amp; diagnoses (${allPatients.length})</h2>
+                <span class="subtle">Compact table · defaults to Today</span>
+              </div>
+              <div class="seg" style="margin-bottom:10px;">
+                ${[['today','Today'],['week','This Week'],['month','This Month'],['all','All']].map(([k,lbl])=>`<button class="${recRange===k&&!qDate?'active':''}" data-admin-rec-range="${k}">${lbl}</button>`).join('')}
+              </div>
+              <div class="row" style="margin-bottom:12px;gap:8px;">
+                <input class="input" style="flex:2;min-width:180px;" placeholder="Search patient, diagnosis, or doctor..." value="${esc(view.adminRecordSearch)}" data-admin-rec-search />
+                <input class="input" type="date" style="flex:1;min-width:150px;" value="${esc(view.adminDxDate)}" data-admin-dx-date aria-label="Filter by date" />
+                ${(q || qDate) ? `<button class="btn btn-sm" data-action="clear-admin-dx">Clear</button>` : ''}
+              </div>
+              ${allPatients.length ? `
+                <div style="overflow-x:auto;">
+                  <table style="width:100%;border-collapse:collapse;font-size:0.88rem;">
+                    <thead>
+                      <tr style="border-bottom:2px solid var(--border);text-align:left;color:var(--subtle);font-size:0.78rem;text-transform:uppercase;">
+                        <th style="padding:8px 6px;">Patient Name</th>
+                        <th style="padding:8px 6px;">Phone</th>
+                        <th style="padding:8px 6px;text-align:center;">Lab</th>
+                        <th style="padding:8px 6px;text-align:center;">Rx</th>
+                        <th style="padding:8px 6px;text-align:center;">DX</th>
+                        <th style="padding:8px 6px;text-align:right;">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      ${allPatients.map(p => {
+                        const open = view.expandedAdminRecordPatientId === p.id;
+                        const recs = state.records.filter(r => r.patientId === p.id && (!qDate || r.date === qDate)).sort((a, b) => b.date.localeCompare(a.date));
+                        const dxs = (state.diagnoses || []).filter(dx => dx.patientId === p.id && (!qDate || dx.date === qDate)).sort((a, b) => b.date.localeCompare(a.date));
+                        const labCount = recs.filter(r => r.type === 'LAB').length;
+                        const rxCount = recs.filter(r => r.type === 'RX').length;
+                        const dxCount = dxs.length;
+                        return `
+                          <tr style="border-bottom:1px solid var(--border);${open ? 'background:#eff6ff;' : ''}">
+                            <td style="padding:10px 6px;font-weight:700;">${esc(p.name)}</td>
+                            <td style="padding:10px 6px;color:var(--muted);">${esc(p.phone || 'Walk-in')}</td>
+                            <td style="padding:10px 6px;text-align:center;">${labCount}</td>
+                            <td style="padding:10px 6px;text-align:center;">${rxCount}</td>
+                            <td style="padding:10px 6px;text-align:center;">${dxCount}</td>
+                            <td style="padding:10px 6px;text-align:right;"><button class="btn btn-sm ${open?'':'btn-primary'}" data-toggle-admin-rec="${esc(p.id)}">${open ? 'Hide' : 'View'}</button></td>
+                          </tr>
+                          ${open ? `
+                            <tr>
+                              <td colspan="6" style="padding:12px;background:#f8fafc;border-bottom:1px solid var(--border);">
+                                <div class="col" style="gap:10px;">
+                                  <div>
+                                    <strong style="font-size:0.84rem;">Lab Results (${labCount})</strong>
+                                    ${recs.filter(r=>r.type==='LAB').map(r=>`<button class="list-item" style="margin-top:4px;margin-bottom:0;padding:8px 10px;" data-open-record="${esc(r.id)}"><span style="font-size:0.84rem;"><strong>${esc(r.title)}</strong> · ${esc(formatDateLabel(r.date))} · ${esc(r.doctorName)}</span><span class="badge badge-blue">LAB</span></button>`).join('') || '<p class="subtle" style="margin-top:2px;">No lab results yet.</p>'}
+                                  </div>
+                                  <div>
+                                    <strong style="font-size:0.84rem;">Prescriptions (${rxCount})</strong>
+                                    ${recs.filter(r=>r.type==='RX').map(r=>`<button class="list-item" style="margin-top:4px;margin-bottom:0;padding:8px 10px;" data-open-record="${esc(r.id)}"><span style="font-size:0.84rem;"><strong>${esc(r.title)}</strong> · ${esc(formatDateLabel(r.date))} · ${esc(r.doctorName)}</span><span class="badge badge-green">RX</span></button>`).join('') || '<p class="subtle" style="margin-top:2px;">No prescriptions yet.</p>'}
+                                  </div>
+                                  <div>
+                                    <strong style="font-size:0.84rem;">Diagnosis History (${dxCount})</strong>
+                                    ${dxs.map(dx=>`<div class="list-item" style="margin-top:4px;margin-bottom:0;padding:8px 10px;cursor:default;"><span style="font-size:0.84rem;"><strong>${esc(dx.diagnosis)}</strong> · ${esc(formatDateLabel(dx.date))} · ${esc(dx.doctorName)}</span><span class="badge badge-amber">DX</span></div>`).join('') || '<p class="subtle" style="margin-top:2px;">No diagnosis records yet.</p>'}
+                                  </div>
+                                </div>
+                              </td>
+                            </tr>
+                          ` : ''}
+                        `;
+                      }).join('')}
+                    </tbody>
+                  </table>
+                </div>
+              ` : '<p class="empty">No matching patients found for this date range.</p>'}
+            </section>
+          `;
+        }
+        else body=`<section class="card"><h2>Activity log</h2>${log(40)}</section>`;
+        return `<main class="main">${pageHead(active==='overview'?'Clinic overview':tabs.find(t=>t[0]===active)[2],'Admin · '+niceDate(TODAY_ISO))}${body}</main>${nav(active,'atab',tabs)}`;
+      }
+
+      function enterPortal(role,pid){
+        const keep={activePatientId:pid||view.activePatientId,activeDoctorId:view.activeDoctorId,largeText:view.largeText};
+        Object.assign(view,JSON.parse(initialView),keep,{loggedIn:true,role});
+        modal=null;window.scrollTo(0,0);render();
+      }
+      function signOut(){
+        Object.assign(view,JSON.parse(initialView),{largeText:view.largeText});
+        modal=null;window.scrollTo(0,0);render();
+      }
+      function activeChart(){
+        const q=state.consultQueue.find(q=>q.id===view.expandedDocPatientId&&q.doctorId===view.activeDoctorId);
+        if(!q)return null;
+        return state.patients.find(p=>p.id===q.patientId)||{id:q.patientId,name:q.patientName};
+      }
+      function phoneKey(s){return String(s).replace(/\D/g,'').replace(/^63(?=9\d{9}$)/,'0')}
+      function formError(el,msg){const err=el.querySelector('.error');err.hidden=false;err.textContent=msg}
+      function closeDialog(){
+        if(modal?.type==='lab_upload'){view.labUploadPages=[];view.labUploadQueueId=null}
+        modal=modal?.parent||null;render();
+      }
+
+      function renderModal() {
+        if (!modal) return '';
+        if (modal.type === 'staff_auth') return `<div class="modal-backdrop"><div class="modal-card col">
+          <h2>${esc(roleName(modal.role))} Sign In</h2>
+          <p class="muted">Enter the staff password to access the ${esc(roleName(modal.role))} portal.</p>
+          <form id="staff-login-form" class="col" style="gap:10px;">
+            ${modal.role === 'doctor' ? `
+              <div class="field">
+                <label for="staff-doctor-select">Doctor</label>
+                <select class="select" id="staff-doctor-select" style="width:100%;">
+                  ${doctorOptions(view.activeDoctorId)}
+                </select>
+              </div>
+            ` : ''}
+            <div class="field">
+              <label for="staff-password-input">Password</label>
+              <input class="input" id="staff-password-input" type="password" placeholder="Enter password" autofocus required />
+            </div>
+            <p class="error" hidden style="color:#dc2626;font-size:0.88rem;"></p>
+            <div class="row end">
+              <button type="button" class="btn" data-action="close-modal">Cancel</button>
+              <button type="submit" class="btn btn-primary">Unlock ${esc(roleName(modal.role))}</button>
+            </div>
+          </form>
+        </div></div>`;
+        if (modal.type === 'install_help') return `<div class="modal-backdrop"><div class="modal-card col install-help">
+          <h2>Install CORE Diagnostic</h2>
+          ${installInstructions()}
+          <div class="row end">
+            <button class="btn" data-action="close-modal">Close</button>
+            <span id="core-prompt" ${deferredInstallPrompt ? '' : 'hidden'}><button class="btn btn-primary" data-action="install-app">Install App</button></span>
+          </div>
+        </div></div>`;
+        if(modal.type==='reset')return `<div class="modal-backdrop"><div class="modal-card col">
+          <h2>Reset demo data?</h2><p class="muted">This restores all sample patients, queues, records, and diagnoses to their starting state so you can repeat your tests. Both this browser and Supabase will be reset.</p>
+          <div class="row end"><button class="btn" data-action="close-modal">Cancel</button><button class="btn btn-danger" data-action="confirm-reset">Reset demo</button></div></div></div>`;
+        if(modal.type==='advance')return `<div class="modal-backdrop"><div class="modal-card col">
+          <h2>Call the next patient?</h2><p>Mark ${esc(modal.current.num)} complete and call ${esc(modal.next.num)} for ${esc(modal.next.patientName)}?</p>
+          <div class="row end"><button class="btn" data-action="close-modal">Cancel</button><button class="btn btn-primary" data-action="advance">Complete and call next</button></div></div></div>`;
+
+        if (modal.type === 'lab_upload') {
+          const q = state.labQueue.find(x => x.id === view.labUploadQueueId);
+          if (!q) return '';
+          const hasPages = view.labUploadPages.length > 0;
+          return `
+            <div class="modal-backdrop">
+              <div class="modal-card col">
+                <div class="between">
+                  <div>
+                    <h3>${q.status === 'done' ? 'Re-upload Lab Result' : 'Upload Lab Result'}</h3>
+                    <div class="subtle">${esc(q.num)} · ${esc(q.patientName)} · ${esc((q.tests || []).join(', '))}</div>
+                  </div>
+                  <button class="btn btn-sm" data-action="close-lab-modal">Close</button>
+                </div>
+
+                ${hasPages ? `
+                  <div class="col" style="max-height:240px;overflow-y:auto;">
+                    ${view.labUploadPages.map((src, i) => `
+                      <div class="card-soft between" style="padding:8px 10px;">
+                        <div class="row">
+                          <span class="tile tint0" style="width:42px;height:42px;">${icon('file',20)}</span>
+                          <strong>PDF File ${i + 1}</strong>
+                        </div>
+                        <div class="row">
+                          <a class="btn btn-sm" href="${esc(src)}" target="_blank" rel="noopener noreferrer">Preview</a>
+                          <button class="btn btn-sm btn-danger" data-remove-lab-page="${i}">Remove</button>
+                        </div>
+                      </div>
+                    `).join('')}
+                  </div>
+                ` : `
+                  <div class="card-soft" style="text-align:center;padding:18px;">
+                    <p class="muted">No PDF selected yet.</p>
+                    <p class="subtle">Choose one or more PDF files below. Files are saved directly to Supabase Storage.</p>
+                  </div>
+                `}
+
+                <div class="row">
+                  <label class="btn btn-sm" style="cursor:pointer;">
+                    ${icon('file',16)} Choose PDF file(s)
+                    <input type="file" accept="application/pdf,.pdf" multiple class="file-hidden" data-photo-target="lab_modal" />
+                  </label>
+                </div>
+
+                <div class="row" style="justify-content:flex-end;margin-top:6px;">
+                  <button class="btn btn-sm" data-action="close-lab-modal">Cancel</button>
+                  <button class="btn btn-success btn-sm" data-action="confirm-lab-upload" ${!hasPages ? 'disabled style="opacity:0.5;cursor:not-allowed;"' : ''}>Release to Patient</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+        if (modal.type === 'viewer') {
+          const pages = modal.pages && modal.pages.length ? modal.pages : [modal.src];
+          const idx = Math.max(0, Math.min(modal.pageIndex || 0, pages.length - 1));
+          const currentSrc = pages[idx];
+          const isPdf = isPdfUrl(currentSrc);
+          return `
+            <div class="modal-backdrop">
+              <div class="modal-card viewer">
+                <div class="between">
+                  <h3>${esc(modal.title || 'Document Viewer')}${pages.length > 1 ? ` (${idx + 1}/${pages.length})` : ''}</h3>
+                  <button class="btn btn-sm" data-action="close-modal">Close</button>
+                </div>
+                <div class="viewer-stage" style="${isPdf ? 'padding:0;background:#fff;height:62vh;' : ''}">
+                  ${isPdf
+                    ? `<iframe src="${esc(currentSrc)}" title="${esc(modal.title)}" style="width:100%;height:100%;border:none;border-radius:8px;"></iframe>`
+                    : `<img src="${esc(currentSrc)}" alt="${esc(modal.title)}" style="width:${viewerZoom*100}%;" />`
+                  }
+                </div>
+                ${pages.length > 1 ? `
+                  <div class="row" style="justify-content:center;margin-bottom:8px;">
+                    <button class="btn btn-sm" data-action="viewer-prev" ${idx === 0 ? 'disabled style="opacity:0.5;"' : ''}>‹ Prev ${isPdf ? 'File' : 'Page'}</button>
+                    <span class="badge badge-blue">${isPdf ? 'File' : 'Page'} ${idx + 1} of ${pages.length}</span>
+                    <button class="btn btn-sm" data-action="viewer-next" ${idx >= pages.length - 1 ? 'disabled style="opacity:0.5;"' : ''}>Next ${isPdf ? 'File' : 'Page'} ›</button>
+                  </div>
+                ` : ''}
+                <div class="row" style="justify-content:center;">
+                  ${isPdf
+                    ? `<a class="btn btn-sm btn-primary" href="${esc(currentSrc)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">Open / Download PDF</a>`
+                    : `
+                      <button class="btn btn-sm" data-action="zoom-out">− Zoom Out</button>
+                      <button class="btn btn-sm" data-action="zoom-reset">100%</button>
+                      <button class="btn btn-sm" data-action="zoom-in">+ Zoom In</button>
+                      <a class="btn btn-sm btn-primary" href="${esc(currentSrc)}" download="core-document-page-${idx + 1}.png" style="text-decoration:none;">Save image</a>
+                    `
+                  }
+                </div>
+              </div>
+            </div>
+          `;
+        }
+        return '';
+      }
+
+      function render() {
+        const active = document.activeElement;
+        let focusAttr = null;
+        let selStart = null;
+        let selEnd = null;
+        if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA')) {
+          if (active.id) focusAttr = '#' + active.id;
+          else if (active.matches('[data-sec-qsearch]')) focusAttr = '[data-sec-qsearch]';
+          else if (active.matches('[data-doc-qsearch]')) focusAttr = '[data-doc-qsearch]';
+          else if (active.matches('[data-doc-psearch]')) focusAttr = '[data-doc-psearch]';
+          else if (active.matches('[data-patient-search]')) focusAttr = '[data-patient-search]';
+          else if (active.matches('[data-admin-dx-search]')) focusAttr = '[data-admin-dx-search]';
+          else if (active.matches('[data-admin-rec-search]')) focusAttr = '[data-admin-rec-search]';
+          if (focusAttr) {
+            selStart = active.selectionStart;
+            selEnd = active.selectionEnd;
+          }
+        }
+
+        document.documentElement.classList.toggle('large-text', !!view.largeText);
+        const app = document.getElementById('app');
+        if (!app) return;
+        const drafts=Array.from(app.querySelectorAll('.entry input[id],#doc-note-input,input[type=date][id]')).filter(i=>i.id!=='doc-note-input'||i.closest('.queue-row')?.querySelector('[data-toggle-doc-patient]')?.dataset.toggleDocPatient===view.expandedDocPatientId).map(el=>[el.id,el.value]);
+        let main = '';
+        if (!view.loggedIn) main = renderAuth();
+        else if (view.role === 'patient') main = renderPatientPortal();
+        else if (view.role === 'secretary') main = renderSecretaryPortal();
+        else if (view.role === 'doctor') main = renderDoctorPortal();
+        else main = renderAdminPortal();
+        app.innerHTML = renderTopbar() + main + renderModal();
+        const dialog=app.querySelector('.modal-card');
+        document.body.classList.toggle('dialog-open',!!dialog);
+        if(dialog){
+          dialog.setAttribute('role','dialog');
+          dialog.setAttribute('aria-modal','true');
+          dialog.setAttribute('aria-label',dialog.querySelector('h2,h3')?.textContent||'Details');
+          Array.from(app.children).filter(c=>!c.matches('.modal-backdrop')).forEach(c=>c.inert=true);
+          const first=dialog.querySelector('input:not([type=hidden],[type=file]),button:not(:disabled)');
+          first?.focus({preventScroll:true});
+        }
+        app.querySelectorAll('.chat-box').forEach(box=>box.scrollTop=box.scrollHeight);
+        app.querySelectorAll('.field').forEach(field=>{
+          const label=field.querySelector('label');
+          const input=field.querySelector('input,select,textarea');
+          if(label&&input){if(input.id)label.htmlFor=input.id;else input.setAttribute('aria-label',label.textContent.trim())}
+        });
+        app.querySelectorAll('.input[placeholder]').forEach(input=>{
+          if(!input.labels?.length&&!input.hasAttribute('aria-label'))input.setAttribute('aria-label',input.placeholder);
+        });
+        for(const [key,value] of drafts){
+          const input=document.getElementById(key);if(input)input.value=value;
+        }
+        if (focusAttr) {
+          const nextInput = focusAttr.startsWith('#')
+            ? document.getElementById(focusAttr.slice(1))
+            : app.querySelector(focusAttr);
+          if (nextInput) {
+            nextInput.focus({ preventScroll: true });
+            if (selStart != null && selEnd != null && typeof nextInput.setSelectionRange === 'function') {
+              nextInput.setSelectionRange(selStart, selEnd);
+            }
+          }
+        }
+      }
+
+      document.addEventListener('keydown',e=>{
+        if(e.key==='Escape'&&modal){e.preventDefault();closeDialog();return}
+        if(e.key==='Enter'&&!e.isComposing&&['patient-chat-input','sec-chat-input'].includes(e.target.id)){
+          e.preventDefault();e.target.parentElement.querySelector('button[data-action^="send-"]').click();
+        }
+        if(e.key==='Enter'&&!e.isComposing&&e.target.id==='dx-title-input'){
+          e.preventDefault();e.target.parentElement.querySelector('button[data-action="save-diagnosis"]')?.click();
+        }
+      });
+
+      document.addEventListener('input', e => {
+        if (e.target.matches('[data-patient-search]')) {
+          view.patientSearch = e.target.value;
+          render();
+        } else if (e.target.matches('[data-sec-qsearch]')) {
+          view.secQueueSearch = e.target.value;
+          render();
+        } else if (e.target.matches('[data-doc-qsearch]')) {
+          view.docQueueSearch = e.target.value;
+          render();
+        } else if (e.target.matches('[data-doc-psearch]')) {
+          view.docPatientSearch = e.target.value;
+          render();
+        } else if (e.target.matches('[data-doc-pdate]')) {
+          view.docPatientDate = e.target.value;
+          render();
+        } else if (e.target.matches('[data-admin-dx-search]')) {
+          view.adminDxSearch = e.target.value;
+          render();
+        } else if (e.target.matches('[data-admin-dx-date]')) {
+          view.adminDxDate = e.target.value;
+          render();
+        } else if (e.target.matches('[data-admin-rec-search]')) {
+          view.adminRecordSearch = e.target.value;
+          render();
+        } else if (e.target.id === 'patient-chat-input' || e.target.id === 'sec-chat-input' || e.target.id === 'staff-chat-input' || e.target.id === 'doc-chat-input') {
+          view.chatDraft = e.target.value;
+        } else if (e.target.id === 'broadcast-input') {
+          view.broadcastDraft = e.target.value;
+        } else if (e.target.id === 'fu-date-input') {
+          const p = activeChart();
+          if (p) ensureFuDraft(p.id).date = e.target.value;
+        } else if (e.target.id === 'fu-note-input') {
+          const p = activeChart();
+          if (p) ensureFuDraft(p.id).note = e.target.value;
+        } else if (e.target.id === 'book-reason-input') {
+          view.bookingReason = e.target.value;
+        }
+      });
+
+      document.addEventListener('submit', e => {
+        if (e.target.id === 'staff-login-form') {
+          e.preventDefault();
+          const pw = (document.getElementById('staff-password-input')?.value || '').trim();
+          if (pw !== '1234') { formError(e.target, 'Incorrect password. Please try again.'); return; }
+          if (modal.role === 'doctor') {
+            const selDoc = document.getElementById('staff-doctor-select')?.value;
+            if (selDoc) view.activeDoctorId = selDoc;
+          }
+          const targetRole = modal.role;
+          modal = null;
+          enterPortal(targetRole);
+        } else if (e.target.id === 'login-form') {
+          e.preventDefault();
+          const phone = document.getElementById('login-phone').value.trim();
+          const pin = document.getElementById('login-pin').value.trim();
+          if (!phone || !pin) { formError(e.target, 'Enter your mobile number and account PIN.'); return; }
+          const match = state.patients.find(p => phoneKey(p.phone) === phoneKey(phone));
+          if (!match || String(match.pin) !== pin) {
+            formError(e.target, 'Incorrect mobile number or PIN. Please try again.');
+            return;
+          }
+          enterPortal('patient', match.id);
+        } else if (e.target.id === 'register-form') {
+          e.preventDefault();
+          const name = document.getElementById('reg-name').value.trim();
+          const phone = document.getElementById('reg-phone').value.trim();
+          const pin = document.getElementById('reg-pin').value.trim();
+          if(!name||!phone||!pin){formError(e.target,'Complete all three fields to create your test account.');return}
+          if(state.patients.some(p=>phoneKey(p.phone)===phoneKey(phone))){formError(e.target,'This mobile number already has an account. Please sign in.');return}
+          const id = 'p-' + Date.now();
+          state.patients.push({ id, name, phone, pin, statusLabel: 'New Patient', primaryDoctorId: 'd-quinones', clinicalNote: '' });
+          logAudit('System', `New patient registered: ${name}.`);
+          saveState();
+          enterPortal('patient',id);
+        }
+      });
+
+      document.addEventListener('click', e => {
+        const roleBtn = e.target.closest('[data-role]');
+        if (roleBtn) {
+          const r = roleBtn.dataset.role;
+          if (r === 'patient') {
+            if (view.loggedIn && view.role === 'patient') return;
+            Object.assign(view, { role: 'patient', loggedIn: false, authMode: 'login' });
+            modal = null; render();
+          } else {
+            if (view.loggedIn && view.role === r) return;
+            modal = { type: 'staff_auth', role: r };
+            render();
+          }
+          return;
+        }
+        const authModeBtn = e.target.closest('[data-auth-mode]');
+        if (authModeBtn) { view.authMode = authModeBtn.dataset.authMode; render(); return; }
+
+        const ptab = e.target.closest('[data-ptab]');
+        if (ptab) { view.patientTab = ptab.dataset.ptab; window.scrollTo(0, 0); render(); return; }
+        const notifTarget = e.target.closest('[data-notif-target]');
+        if (notifTarget) { view.patientTab = notifTarget.dataset.notifTarget; window.scrollTo(0, 0); render(); return; }
+        const stab = e.target.closest('[data-stab]');
+        if (stab) { view.secTab = stab.dataset.stab; window.scrollTo(0, 0); render(); return; }
+        const dtab = e.target.closest('[data-dtab]');
+        if (dtab) { view.docTab = dtab.dataset.dtab; window.scrollTo(0, 0); render(); return; }
+        const atab = e.target.closest('[data-atab]');
+        if (atab) {
+          view.adminTab = atab.dataset.atab;
+          const sc = atab.dataset.shortcut;
+          if (sc === 'lab' || sc === 'consult') { view.secTab = 'today'; view.secTodaySub = sc; }
+          else if (sc) { view.secTab = sc; }
+          window.scrollTo(0, 0); render(); return;
+        }
+        const secSub = e.target.closest('[data-sec-sub]');
+        if (secSub) { view.secTodaySub = secSub.dataset.secSub; render(); return; }
+        const secQFilter = e.target.closest('[data-sec-qfilter]');
+        if (secQFilter) { view.secQueueFilter = secQFilter.dataset.secQfilter; render(); return; }
+        const docFilter = e.target.closest('[data-doc-filter]');
+        if (docFilter) { view.docFilter = docFilter.dataset.docFilter; render(); return; }
+        const secPView = e.target.closest('[data-sec-pview]');
+        if (secPView) { view.secPatientView = secPView.dataset.secPview; render(); return; }
+        const secMsg = e.target.closest('[data-sec-msg]');
+        if (secMsg) { view.secMsgSub = secMsg.dataset.secMsg; render(); return; }
+        const adminRecRange = e.target.closest('[data-admin-rec-range]');
+        if (adminRecRange) { view.adminRecRange = adminRecRange.dataset.adminRecRange; view.adminDxDate = ''; render(); return; }
+        const docPRange = e.target.closest('[data-doc-prange]');
+        if (docPRange) { view.docPatientRange = docPRange.dataset.docPrange; view.docPatientDate = ''; render(); return; }
+
+        const schedFu = e.target.closest('[data-schedule-followup]');
+        if (schedFu) {
+          const fuId = schedFu.dataset.scheduleFollowup;
+          const fu = (state.followUps || []).find(f => f.id === fuId);
+          if (fu) {
+            const doc = getDoctor(fu.doctorId);
+            if (Array.isArray(fu.labs) && fu.labs.length) {
+              state.labQueue.push({
+                id: 'lq-fu-' + Date.now(),
+                num: fu.date === TODAY_ISO ? nextQueueNumber(state.labQueue, TODAY_ISO, 'Lab') : 'Scheduled',
+                date: fu.date || TODAY_ISO,
+                patientId: fu.patientId,
+                patientName: fu.patientName,
+                doctorId: fu.doctorId,
+                tests: fu.labs.slice(),
+                status: fu.date === TODAY_ISO ? 'waiting' : 'scheduled'
+              });
+            }
+            state.consultQueue.push({
+              id: 'cq-fu-' + Date.now(),
+              num: fu.date === TODAY_ISO ? nextQueueNumber(state.consultQueue, TODAY_ISO, 'Consult') : 'Scheduled',
+              date: fu.date || TODAY_ISO,
+              patientId: fu.patientId,
+              patientName: fu.patientName,
+              doctorId: fu.doctorId,
+              platform: doc.platform || 'Google Meet',
+              meetingLink: doc.meetingLink || '',
+              status: fu.date === TODAY_ISO ? 'waiting' : 'scheduled'
+            });
+            fu.status = 'scheduled';
+            pushNotification('sched-' + fu.id, fu.patientId, 'Follow-Up Scheduled', `Your follow-up on ${formatDateLabel(fu.date)} is now scheduled.`);
+            logAudit('Secretary', `Scheduled follow-up for ${fu.patientName} on ${formatDateLabel(fu.date)}.`);
+            saveState();
+            showToast(`Scheduled ${fu.patientName}'s follow-up.`);
+            render();
+          }
+          return;
+        }
+
+        const togArchive = e.target.closest('[data-toggle-archive-date]');
+        if (togArchive) {
+          const k = togArchive.dataset.toggleArchiveDate;
+          view.expandedArchiveDates[k] = !view.expandedArchiveDates[k];
+          render(); return;
+        }
+        const togDocSched = e.target.closest('[data-toggle-doc-sched]');
+        if (togDocSched) {
+          const id = togDocSched.dataset.toggleDocSched;
+          view.expandedScheduleDocId = view.expandedScheduleDocId === id ? null : id;
+          render(); return;
+        }
+        const togDocOpen = e.target.closest('[data-toggle-doc-open]');
+        if (togDocOpen) {
+          const d = getDoctor(togDocOpen.dataset.toggleDocOpen);
+          d.open = !d.open;
+          logAudit('Secretary', `${d.name} set to ${d.open ? 'Open' : 'On Leave'}.`);
+          saveState(); render(); return;
+        }
+        const togSchedDate = e.target.closest('[data-toggle-sched-date]');
+        if (togSchedDate) {
+          const d = state.doctors.find(x => x.id === togSchedDate.dataset.toggleSchedDate);
+          const val = togSchedDate.dataset.dateVal;
+          if (!d || !val || val < TODAY_ISO) return;
+          if (!Array.isArray(d.openDates)) d.openDates = [];
+          if (d.openDates.includes(val)) {
+            d.openDates = d.openDates.filter(x => x !== val);
+            logAudit('Secretary', `Removed open clinic date ${niceDate(val)} for ${d.name}.`);
+            showToast('Open date removed.');
+          } else {
+            d.openDates.push(val);
+            d.openDates.sort();
+            logAudit('Secretary', `Added open clinic date ${niceDate(val)} for ${d.name}.`);
+            showToast('Open date added.');
+          }
+          saveState(); render(); return;
+        }
+        const addDate = e.target.closest('[data-add-open-date]');
+        if (addDate) {
+          const id = addDate.dataset.addOpenDate;
+          const inp = document.getElementById('open-date-input-' + id);
+          const val = inp ? inp.value : '';
+          if (!val) { showToast('Please choose a date first.'); return; }
+          const d = getDoctor(id);
+          if (!Array.isArray(d.openDates)) d.openDates = [];
+          if (!d.openDates.includes(val)) {
+            d.openDates.push(val);
+            d.openDates.sort();
+            logAudit('Secretary', `Added open clinic date ${niceDate(val)} for ${d.name}.`);
+            saveState(); showToast('Open date added.');
+          }
+          render(); return;
+        }
+        const remDate = e.target.closest('[data-remove-open-date]');
+        if (remDate) {
+          const d = getDoctor(remDate.dataset.removeOpenDate);
+          const val = remDate.dataset.dateVal;
+          d.openDates = (d.openDates || []).filter(x => x !== val);
+          saveState(); showToast('Open date removed.'); render(); return;
+        }
+        const resetDocLabs = e.target.closest('[data-reset-doc-labs]');
+        if (resetDocLabs) {
+          const d = getDoctor(resetDocLabs.dataset.resetDocLabs);
+          d.requiredLabs = getSpecialtyLabs(d.specialty);
+          logAudit('Secretary', `Reset ${d.name}'s default required labs to ${d.specialty} specialty defaults.`);
+          saveState(); showToast(`Reset to ${d.specialty} default labs.`); render(); return;
+        }
+        const togSecP = e.target.closest('[data-toggle-sec-patient]');
+        if (togSecP) {
+          const id = togSecP.dataset.toggleSecPatient;
+          view.expandedSecPatientId = view.expandedSecPatientId === id ? null : id;
+          render(); return;
+        }
+        const togPin = e.target.closest('[data-toggle-pin]');
+        if (togPin) {
+          const id = togPin.dataset.togglePin;
+          view.revealedPins[id] = !view.revealedPins[id];
+          render(); return;
+        }
+        const resetPin = e.target.closest('[data-reset-pin]');
+        if (resetPin) {
+          const p = getPatient(resetPin.dataset.resetPin);
+          p.pin = '1234';
+          view.revealedPins[p.id] = true;
+          logAudit('Secretary', `Reset PIN for ${p.name} to 1234.`);
+          saveState(); showToast(`PIN for ${p.name} reset to 1234.`); render(); return;
+        }
+        const togDocP = e.target.closest('[data-toggle-doc-patient]');
+        if (togDocP) {
+          const id = togDocP.dataset.toggleDocPatient;
+          view.expandedDocPatientId = view.expandedDocPatientId === id ? null : id;
+          view.rxDraftPhoto = null;
+          view.fuDraft = null;
+          render(); return;
+        }
+        const fuCalMonth = e.target.closest('[data-fu-cal-month]');
+        if (fuCalMonth) {
+          view.fuCalMonth = fuCalMonth.dataset.fuCalMonth;
+          render(); return;
+        }
+        const pickFuDate = e.target.closest('[data-pick-fu-date]');
+        if (pickFuDate) {
+          const picked = pickFuDate.dataset.pickFuDate;
+          const p = activeChart();
+          if (p) ensureFuDraft(p.id).date = picked;
+          view.fuCalMonth = picked.slice(0, 7);
+          showToast(`Selected open date: ${formatDateLabel(picked)}`);
+          render();
+          return;
+        }
+        const pickBookDate = e.target.closest('[data-pick-book-date]');
+        if (pickBookDate) {
+          const picked = pickBookDate.dataset.pickBookDate;
+          view.bookingDate = picked;
+          view.fuCalMonth = picked.slice(0, 7);
+          showToast(`Selected date: ${formatDateLabel(picked)}`);
+          render();
+          return;
+        }
+        const togDocDir = e.target.closest('[data-toggle-doc-dir]');
+        if (togDocDir) {
+          const id = togDocDir.dataset.toggleDocDir;
+          view.expandedDocDirectoryId = view.expandedDocDirectoryId === id ? null : id;
+          render(); return;
+        }
+        const togAdminRec = e.target.closest('[data-toggle-admin-rec]');
+        if (togAdminRec) {
+          const id = togAdminRec.dataset.toggleAdminRec;
+          view.expandedAdminRecordPatientId = view.expandedAdminRecordPatientId === id ? null : id;
+          render(); return;
+        }
+
+        const openRec = e.target.closest('[data-open-record]');
+        if (openRec) {
+          const rec = state.records.find(r => r.id === openRec.dataset.openRecord);
+          if (rec) {
+            viewerZoom = 1;
+            modal = { type: 'viewer', title: rec.title, pages: rec.pages || [], pageIndex: 0 };
+            render();
+          }
+          return;
+        }
+        const zoomSrc = e.target.closest('[data-zoom-src]');
+        if (zoomSrc) {
+          viewerZoom = 1;
+          modal = { type: 'viewer', title: zoomSrc.dataset.zoomTitle || 'Image', pages: [zoomSrc.dataset.zoomSrc], pageIndex: 0 };
+          render(); return;
+        }
+
+        const labDone = e.target.closest('[data-sec-lab-done]');
+        if (labDone) {
+          const q = state.labQueue.find(x => x.id === labDone.dataset.secLabDone);
+          if (q) { q.status = 'done'; logAudit('Secretary', `Marked ${q.num} (${q.patientName}) done.`); saveState(); showToast(`${q.num} marked done.`); render(); }
+          return;
+        }
+        const labUp = e.target.closest('[data-sec-upload-lab]');
+        if (labUp) {
+          view.labUploadQueueId = labUp.dataset.secUploadLab;
+          view.labUploadPages = [];
+          modal = { type: 'lab_upload' };
+          render(); return;
+        }
+        const remLabPage = e.target.closest('[data-remove-lab-page]');
+        if (remLabPage) {
+          view.labUploadPages.splice(Number(remLabPage.dataset.removeLabPage), 1);
+          render(); return;
+        }
+        const cqPrep = e.target.closest('[data-cq-prep]');
+        if (cqPrep) {
+          const q = state.consultQueue.find(x => x.id === cqPrep.dataset.cqPrep);
+          if (q) { q.status = 'prepped'; saveState(); showToast(`${q.patientName} prepped.`); render(); }
+          return;
+        }
+        const cqCall = e.target.closest('[data-cq-call]');
+        if (cqCall) {
+          const q = state.consultQueue.find(x => x.id === cqCall.dataset.cqCall);
+          if (q) {
+            state.consultQueue.filter(x => x.date === TODAY_ISO && x.doctorId === q.doctorId && x.id !== q.id && ['called', 'in_call'].includes(x.status)).forEach(x => x.status = 'done');
+            q.status = 'called';
+            pushNotification('call-' + q.id, q.patientId, 'Video Consult Ready', `Please join ${q.platform} now.`);
+            saveState(); showToast(`Called ${q.patientName} to join.`); render();
+          }
+          return;
+        }
+        const cqDone = e.target.closest('[data-cq-done]');
+        if (cqDone) {
+          const q = state.consultQueue.find(x => x.id === cqDone.dataset.cqDone);
+          if (q) {
+            q.status = 'done';
+            const actor = view.role === 'doctor' ? getDoctor(view.activeDoctorId).name : 'Secretary';
+            const draft = (view.fuDraft && view.fuDraft.patientId === q.patientId) ? view.fuDraft : null;
+            const fuDateInput = (draft ? draft.date : (document.getElementById('fu-date-input')?.value || '')).trim();
+            const fuLabsChecked = draft ? draft.labs.slice() : Array.from(document.querySelectorAll('[data-fu-lab]:checked')).map(cb => cb.value);
+            const fuNoteInput = (draft ? draft.note : (document.getElementById('fu-note-input')?.value || '')).trim();
+
+            if (fuDateInput || fuLabsChecked.length) {
+              const fasting = fuLabsChecked.includes('FBS') || fuLabsChecked.includes('Lipid Profile');
+              if (!state.followUps) state.followUps = [];
+              const existing = state.followUps.find(f => f.patientId === q.patientId);
+              const targetFu = existing || {
+                id: 'fu-' + Date.now(),
+                patientId: q.patientId,
+                patientName: q.patientName,
+                doctorId: q.doctorId || view.activeDoctorId,
+                doctorName: actor,
+                date: fuDateInput || TODAY_ISO,
+                labs: fuLabsChecked,
+                fasting,
+                note: fuNoteInput,
+                status: 'pending'
+              };
+              targetFu.date = fuDateInput || targetFu.date || TODAY_ISO;
+              targetFu.labs = fuLabsChecked;
+              targetFu.fasting = fasting;
+              targetFu.note = fuNoteInput;
+              targetFu.doctorId = q.doctorId || view.activeDoctorId;
+              targetFu.doctorName = actor;
+              if (!existing) state.followUps.unshift(targetFu);
+
+              const labSummary = fuLabsChecked.length
+                ? `Next lab tests: ${fuLabsChecked.join(', ')}${fasting ? ' (Fasting 8–10 hrs)' : ''}.`
+                : 'No repeat lab tests selected.';
+              pushNotification(
+                'done-' + q.id,
+                q.patientId,
+                'Consultation Finished — Next Visit Plan',
+                `${actor} completed your consultation. Follow-up: ${formatDateLabel(targetFu.date)}. ${labSummary}`
+              );
+              logAudit(actor, `Finished consultation for ${q.patientName}. Next lab visit (${formatDateLabel(targetFu.date)}): ${fuLabsChecked.length ? fuLabsChecked.join(', ') : 'None'}.`);
+            } else {
+              pushNotification('done-' + q.id, q.patientId, 'Consultation Finished', `${actor} completed your consultation.`);
+              logAudit(actor, `Completed consultation for ${q.patientName}.`);
+            }
+            view.fuDraft = null;
+            saveState();
+            showToast('Consultation finished — patient & secretary updated.');
+            render();
+          }
+          return;
+        }
+        const act = e.target.closest('[data-action]')?.dataset.action;
+        if (!act) return;
+        if (act === 'start') {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else if (act === 'sync-now') {
+          showToast('Syncing live data…');
+          syncFromSupabase().then(() => {
+            showToast(syncStatus === 'live' ? 'Live view updated!' : 'Offline — using local data.');
+          });
+        } else if (act === 'toggle-text') {
+          view.largeText = !view.largeText;
+          render();
+        } else if (act === 'toggle-archive-lab') {
+          view.showArchiveLab = !view.showArchiveLab;
+          render();
+        } else if (act === 'toggle-archive-rx') {
+          view.showArchiveRx = !view.showArchiveRx;
+          render();
+        } else if (act === 'toggle-auth-pin') {
+          view.showAuthPin = !view.showAuthPin;
+          render();
+        } else if (act === 'install-app') {
+          requestInstall();
+        } else if (act === 'logout') {
+          signOut();
+        } else if (act === 'reset-demo') {
+          modal = { type: 'reset' };
+          render();
+        } else if (act === 'confirm-reset') {
+          resetDemoData();
+        } else if (act === 'close-modal' || act === 'close-lab-modal') {
+          closeDialog();
+        } else if (act === 'advance' && modal?.type === 'advance') {
+          modal.current.status = 'done';
+          modal.next.status = 'serving';
+          pushNotification('lab-' + modal.next.id, modal.next.patientId, 'Now Serving: ' + modal.next.num, 'Please proceed to the laboratory.');
+          logAudit('Secretary', `Completed ${modal.current.num} and called ${modal.next.num}.`);
+          saveState();
+          closeDialog();
+          showToast(`Now serving ${modal.next.num} — ${modal.next.patientName}`);
+        } else if (act === 'clear-admin-dx') {
+          view.adminRecordSearch = ''; view.adminDxSearch = ''; view.adminDxDate = ''; render();
+        } else if (act === 'clear-doc-pfilter') {
+          view.docPatientSearch = ''; view.docPatientDate = ''; render();
+        } else if (act === 'sec-next-lab') {
+          const cur = state.labQueue.find(q => q.date === TODAY_ISO && q.status === 'serving');
+          const nxt = state.labQueue.find(q => q.date === TODAY_ISO && q.status === 'waiting');
+          if (!nxt) { showToast('No waiting lab patients.'); return; }
+          if (cur) cur.status = 'done';
+          nxt.status = 'serving';
+          pushNotification('lab-' + nxt.id, nxt.patientId, 'Now Serving: ' + nxt.num, 'Please proceed to the laboratory.');
+          saveState(); showToast(`Now serving ${nxt.num} — ${nxt.patientName}`); render();
+        } else if (act === 'confirm-lab-upload') {
+          const q = state.labQueue.find(x => x.id === view.labUploadQueueId);
+          if (!q || !view.labUploadPages.length) return;
+          const d = getDoctor(q.doctorId);
+          state.records.unshift({
+            id: 'rec-' + Date.now(), patientId: q.patientId, type: 'LAB',
+            title: (q.tests || ['Lab Result']).join(', '),
+            doctorId: d.id, doctorName: d.name, date: q.date,
+            pages: view.labUploadPages.slice()
+          });
+          q.status = 'done';
+          pushNotification('lr-' + q.id, q.patientId, 'Lab Result Ready', `Your lab result from ${formatDateLabel(q.date)} is ready to view.`);
+          logAudit('Secretary', `Uploaded lab result for ${q.patientName}.`);
+          saveState(); closeDialog(); showToast(`Lab result released to ${q.patientName}.`);
+        } else if (act === 'save-diagnosis') {
+          const p = activeChart(); if (!p) return;
+          const titleEl = document.getElementById('dx-title-input');
+          const diagnosis = (titleEl ? titleEl.value : '').trim();
+          if (!diagnosis) { showToast('Please enter a diagnosis first.'); return; }
+          if (!state.diagnoses) state.diagnoses = [];
+          const d = getDoctor(view.activeDoctorId);
+          state.diagnoses.unshift({
+            id: 'dx-' + Date.now(), patientId: p.id, doctorId: d.id,
+            doctorName: d.name, date: TODAY_ISO, diagnosis
+          });
+          logAudit(d.name, `Added diagnosis for ${p.name}: ${diagnosis}.`);
+          saveState(); showToast('Diagnosis saved.'); render();
+        } else if (act === 'clear-rx-photo') {
+          view.rxDraftPhoto = null; render();
+        } else if (act === 'submit-rx') {
+          const p = activeChart(); if (!p || !view.rxDraftPhoto) return;
+          const d = getDoctor(view.activeDoctorId);
+          state.records.unshift({
+            id: 'rec-' + Date.now(), patientId: p.id, type: 'RX',
+            title: 'Medical Prescription', doctorId: d.id, doctorName: d.name,
+            date: TODAY_ISO, pages: [view.rxDraftPhoto]
+          });
+          pushNotification('rx-' + Date.now(), p.id, 'New Prescription', `${d.name} sent a new prescription.`);
+          logAudit(d.name, `Sent prescription to ${p.name}.`);
+          view.rxDraftPhoto = null;
+          saveState(); showToast(`Prescription sent to ${p.name}.`); render();
+        } else if (act === 'send-patient-chat') {
+          const p = getPatient(view.activePatientId);
+          const text = (view.chatDraft || '').trim();
+          if (!text && !view.chatPhotoDraft) return;
+          const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          state.messages.push({ id: 'm-' + Date.now(), patientId: p.id, sender: 'patient', text, photo: view.chatPhotoDraft, time });
+          view.chatDraft = ''; view.chatPhotoDraft = null;
+          saveState(); render();
+        } else if (act === 'clear-chat-photo') {
+          view.chatPhotoDraft = null; render();
+        } else if (act === 'send-sec-chat') {
+          const sel = getPatient(view.selectedChatPatientId);
+          const text = (view.chatDraft || '').trim();
+          if (!text) return;
+          const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          const sender = view.role === 'admin' ? 'admin' : 'secretary';
+          state.messages.push({ id: 'm-' + Date.now(), patientId: sel.id, sender, text, photo: null, time });
+          pushNotification('msg-' + sel.id, sel.id, `New Message from ${sender === 'admin' ? 'Admin' : 'Secretary'}`, text);
+          view.chatDraft = '';
+          saveState(); render();
+        } else if (act === 'send-staff-chat') {
+          const targetId = view.selectedStaffChatId || 'staff-secretary';
+          const text = (view.chatDraft || '').trim();
+          if (!text) return;
+          const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          const sender = view.role === 'admin' ? 'admin' : 'secretary';
+          state.messages.push({ id: 'm-' + Date.now(), patientId: targetId, sender, text, photo: null, time });
+          view.chatDraft = '';
+          saveState(); showToast('Message sent.'); render();
+        } else if (act === 'send-doc-chat') {
+          const doc = getDoctor(view.activeDoctorId);
+          const text = (view.chatDraft || '').trim();
+          if (!text) return;
+          const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          state.messages.push({ id: 'm-' + Date.now(), patientId: 'staff-' + doc.id, sender: 'doctor', text, photo: null, time });
+          view.chatDraft = '';
+          saveState(); showToast('Reply sent.'); render();
+        } else if (act === 'send-broadcast') {
+          const text = (view.broadcastDraft || '').trim();
+          if (!text && !view.broadcastPhotoDraft) return;
+          state.broadcasts.unshift({ id: 'b-' + Date.now(), text, photo: view.broadcastPhotoDraft, date: niceDate(TODAY_ISO) });
+          view.broadcastDraft = ''; view.broadcastPhotoDraft = null;
+          saveState(); showToast('Announcement sent to all patients.'); render();
+        } else if (act === 'clear-broadcast-photo') {
+          view.broadcastPhotoDraft = null; render();
+        } else if (act === 'submit-booking') {
+          const p = getPatient(view.activePatientId);
+          const d = getDoctor(view.bookingDoctorId);
+          if (!view.bookingDate) { showToast('Please select an open date first.'); return; }
+          const exists = state.consultQueue.some(q => q.patientId === p.id && q.doctorId === d.id && q.date === view.bookingDate && q.status !== 'done');
+          if (exists) { showToast('You already have a consultation scheduled with this doctor on that date.'); return; }
+          const reason = (view.bookingReason || '').trim();
+          const docLabs = (d.requiredLabs && d.requiredLabs.length) ? d.requiredLabs.slice() : getSpecialtyLabs(d.specialty);
+          const needsFasting = docLabs.includes('FBS') || docLabs.includes('Lipid Profile');
+          const labDate = getLabDateForConsult(view.bookingDate, d);
+          const stamp = Date.now();
+          state.consultQueue.push({
+            id: 'cq-bk-' + stamp,
+            num: view.bookingDate === TODAY_ISO ? nextQueueNumber(state.consultQueue, TODAY_ISO, 'Consult') : 'Scheduled',
+            date: view.bookingDate,
+            patientId: p.id,
+            patientName: p.name,
+            doctorId: d.id,
+            platform: d.platform || 'Google Meet',
+            meetingLink: d.meetingLink || '',
+            status: view.bookingDate === TODAY_ISO ? 'waiting' : 'scheduled'
+          });
+          if (docLabs.length) {
+            state.labQueue.push({
+              id: 'lq-bk-' + stamp,
+              num: labDate === TODAY_ISO ? nextQueueNumber(state.labQueue, TODAY_ISO, 'Lab') : 'Scheduled',
+              date: labDate,
+              patientId: p.id,
+              patientName: p.name,
+              doctorId: d.id,
+              tests: docLabs,
+              status: labDate === TODAY_ISO ? 'waiting' : 'scheduled'
+            });
+          }
+          pushNotification(
+            'bk-' + stamp,
+            p.id,
+            'Consultation & Labs Scheduled',
+            `Lab test on ${formatDateLabel(labDate)} (${docLabs.join(', ') || 'None'}${needsFasting ? ', Fasting 8–10 hrs' : ''}), followed by consult with ${d.name} on ${formatDateLabel(view.bookingDate)}.${reason ? ' Note: ' + reason : ''}`
+          );
+          logAudit(p.name, `Scheduled lab (${formatDateLabel(labDate)}: ${docLabs.join(', ') || 'None'}) and consult (${formatDateLabel(view.bookingDate)}) with ${d.name}.${reason ? ' (' + reason + ')' : ''}`);
+          view.bookingDate = '';
+          view.bookingReason = '';
+          saveState();
+          showToast(`Lab scheduled (${formatDateLabel(labDate)}) & consult (${formatDateLabel(view.bookingDate)})!`);
+          render();
+        } else if (act === 'zoom-in') {
+          viewerZoom = Math.min(3, viewerZoom + 0.25); render();
+        } else if (act === 'zoom-out') {
+          viewerZoom = Math.max(0.5, viewerZoom - 0.25); render();
+        } else if (act === 'zoom-reset') {
+          viewerZoom = 1; render();
+        } else if (act === 'viewer-prev' && modal?.type === 'viewer') {
+          modal.pageIndex = Math.max(0, (modal.pageIndex || 0) - 1); viewerZoom = 1; render();
+        } else if (act === 'viewer-next' && modal?.type === 'viewer') {
+          modal.pageIndex = Math.min((modal.pages?.length || 1) - 1, (modal.pageIndex || 0) + 1); viewerZoom = 1; render();
+        }
+      });
+
+      document.addEventListener('change', e => {
+        if (e.target.matches('[data-sec-doc-filter]')) {
+          view.secDocFilter = e.target.value; render();
+        } else if (e.target.matches('[data-book-doctor]')) {
+          view.bookingDoctorId = e.target.value;
+          view.bookingDate = '';
+          render();
+        } else if (e.target.matches('[data-sec-chat-patient]')) {
+          view.selectedChatPatientId = e.target.value; render();
+        } else if (e.target.matches('[data-staff-chat-target]')) {
+          view.selectedStaffChatId = e.target.value; render();
+        } else if (e.target.matches('[data-doc-link]')) {
+          const d = getDoctor(e.target.dataset.docLink);
+          d.meetingLink = e.target.value.trim(); saveState(); showToast('Meeting link updated.');
+        } else if (e.target.matches('[data-doc-lab]')) {
+          const d = getDoctor(e.target.dataset.docLab);
+          const test = e.target.value;
+          if (!Array.isArray(d.requiredLabs)) d.requiredLabs = getSpecialtyLabs(d.specialty);
+          if (e.target.checked && !d.requiredLabs.includes(test)) d.requiredLabs.push(test);
+          if (!e.target.checked) d.requiredLabs = d.requiredLabs.filter(t => t !== test);
+          saveState();
+        } else if (e.target.matches('[data-fu-lab]')) {
+          const p = activeChart();
+          if (p) {
+            const draft = ensureFuDraft(p.id);
+            const test = e.target.value;
+            if (e.target.checked && !draft.labs.includes(test)) draft.labs.push(test);
+            if (!e.target.checked) draft.labs = draft.labs.filter(t => t !== test);
+          }
+        } else if (e.target.matches('[data-photo-target]')) {
+          const target = e.target.dataset.photoTarget;
+          const files = Array.from(e.target.files || []);
+          if (!files.length) return;
+          if (target === 'lab_modal' || target === 'rx') {
+            const pdfFiles = files.filter(f => f.type === 'application/pdf' || /\.pdf$/i.test(f.name || ''));
+            if (!pdfFiles.length) { showToast('Please select a PDF file (.pdf).'); e.target.value = ''; return; }
+            showToast('Uploading PDF to Supabase Storage…');
+            Promise.all(pdfFiles.map(f => uploadPdfToSupabase(f, target === 'lab_modal' ? 'labs' : 'rx')))
+              .then(urls => {
+                if (target === 'lab_modal') view.labUploadPages.push(...urls);
+                else view.rxDraftPhoto = urls[0];
+                showToast('PDF uploaded successfully!');
+                render();
+              })
+              .catch(err => {
+                console.warn('Supabase PDF upload failed:', err);
+                const msg = err?.message || err?.error_description || String(err);
+                showToast('Upload failed: ' + msg);
+              });
+          } else {
+            const reader = new FileReader();
+            reader.onload = ev => {
+              if (target === 'chat') view.chatPhotoDraft = ev.target.result;
+              else if (target === 'broadcast') view.broadcastPhotoDraft = ev.target.result;
+              render();
+            };
+            reader.readAsDataURL(files[0]);
+          }
+          e.target.value = '';
+        }
+      });
+
+      window.addEventListener('storage', e => {
+        if (e.key === STORAGE_KEY && e.newValue) {
+          try {
+            const parsed = JSON.parse(e.newValue);
+            if (parsed && parsed.patients && parsed.doctors) {
+              state = parsed;
+              render();
+            }
+          } catch (err) {
+            console.warn('Cross-tab sync skipped:', err);
+          }
+        }
+      });
+
+      render();
+      syncFromSupabase();
+      startRealtimeSync();
+    })();
+  </script>
+</body>
+</html>
